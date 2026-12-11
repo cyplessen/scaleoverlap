@@ -11,7 +11,7 @@ repository-code: "https://github.com/cyplessen/scaleoverlap"
 authors:
   - family-names: Plessen
     given-names: Constantin Yves
-    # TODO(Yves): add orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
+    orcid: "https://orcid.org/0000-0002-4907-3505"
 keywords:
   - R
   - psychometrics

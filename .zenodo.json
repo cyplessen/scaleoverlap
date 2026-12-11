@@ -4,10 +4,17 @@
   "description": "R package and Shiny app that computes which scale covers which content domain and how strongly measurement scales overlap (Jaccard index), and draws the result. Alpha release.",
   "creators": [
     {
-      "name": "Plessen, Constantin Yves"
+      "name": "Plessen, Constantin Yves",
+      "orcid": "0000-0002-4907-3505"
     }
   ],
   "license": "MIT",
-  "keywords": ["R", "psychometrics", "content overlap", "measurement scales", "Jaccard index"],
+  "keywords": [
+    "R",
+    "psychometrics",
+    "content overlap",
+    "measurement scales",
+    "Jaccard index"
+  ],
   "version": "0.1.0"
 }

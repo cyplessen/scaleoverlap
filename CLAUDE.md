@@ -26,8 +26,8 @@ wording.
 
 - v0.1.0 is the first release, planned as a GitHub pre-release archived on
   Zenodo. Before it: the repo is public (Yves), Zenodo's GitHub switch is on
-  for it (Yves), Yves's ORCID goes into `CITATION.cff` and `.zenodo.json`
-  (still missing). After it: DOI badge in README and citation.
+  for it (Yves). Yves's ORCID (0000-0002-4907-3505) is in `CITATION.cff`,
+  `.zenodo.json` and DESCRIPTION. After it: DOI badge in README and citation.
 - Eiko Fried agreed by email on 2026-12-11 that the coding of Fried (2017)
   may be redistributed in this package. The supplement is under Elsevier's
   standard licence. His corrected code is on OSF (https://osf.io/zs2cn/); the

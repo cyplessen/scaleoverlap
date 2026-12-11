@@ -40,11 +40,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Constantin Yves Plessen \email{34313394+cyplessen@users.noreply.github.com} [copyright holder]
+\strong{Maintainer}: Constantin Yves Plessen \email{34313394+cyplessen@users.noreply.github.com} (\href{https://orcid.org/0000-0002-4907-3505}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Constantin Yves Plessen \email{34313394+cyplessen@users.noreply.github.com} [copyright holder]
+  \item Constantin Yves Plessen \email{34313394+cyplessen@users.noreply.github.com} (\href{https://orcid.org/0000-0002-4907-3505}{ORCID}) [copyright holder]
 }
 
 }

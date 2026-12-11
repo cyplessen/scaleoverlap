@@ -3,7 +3,8 @@ Title: Visualise and Quantify Content Overlap Between Measurement Scales
 Version: 0.1.0
 Authors@R:
     person("Constantin Yves", "Plessen", email = "34313394+cyplessen@users.noreply.github.com",
-           role = c("aut", "cre", "cph"))
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0002-4907-3505"))
 Description: Scales that claim to measure the same construct often ask about
     different things. 'scaleoverlap' takes an item bank in which every item is
     coded to one or more content domains, computes which scale covers which
