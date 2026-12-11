@@ -1,5 +1,5 @@
 # Citation metadata read by GitHub ("Cite this repository") and by Zenodo.
-# The DOI is added once Zenodo has minted it for v0.1.0.
+# doi is the concept DOI on Zenodo, which always resolves to the latest version.
 cff-version: 1.2.0
 message: "If you use scaleoverlap, please cite it as below."
 type: software
@@ -7,6 +7,7 @@ title: "scaleoverlap: Visualise and Quantify Content Overlap Between Measurement
 version: 0.1.0
 date-released: 2026-12-11
 license: MIT
+doi: 10.5281/zenodo.25098522
 repository-code: "https://github.com/cyplessen/scaleoverlap"
 authors:
   - family-names: Plessen

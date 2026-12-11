@@ -24,10 +24,14 @@ wording.
 
 ## Release and DOI
 
-- v0.1.0 is the first release, planned as a GitHub pre-release archived on
-  Zenodo. Before it: the repo is public (Yves), Zenodo's GitHub switch is on
-  for it (Yves). Yves's ORCID (0000-0002-4907-3505) is in `CITATION.cff`,
-  `.zenodo.json` and DESCRIPTION. After it: DOI badge in README and citation.
+- v0.1.0 was published on 2026-12-11 as a GitHub pre-release and archived on
+  Zenodo: concept DOI 10.5281/zenodo.25098522 (always the latest version, used
+  in README, CITATION.cff and inst/CITATION), version DOI
+  10.5281/zenodo.25098523. Every later GitHub release gets a new version DOI
+  automatically (Zenodo webhook on the repo). Yves's ORCID
+  (0000-0002-4907-3505) is in CITATION.cff, .zenodo.json and DESCRIPTION.
+- The repo and the website (https://cyplessen.github.io/scaleoverlap/, GitHub
+  Pages from gh-pages) are public since 2026-12-11.
 - Eiko Fried agreed by email on 2026-12-11 that the coding of Fried (2017)
   may be redistributed in this package. The supplement is under Elsevier's
   standard licence. His corrected code is on OSF (https://osf.io/zs2cn/); the

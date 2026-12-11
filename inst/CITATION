@@ -1,0 +1,12 @@
+# Shown by citation("scaleoverlap"). The DOI is the concept DOI on Zenodo,
+# which always resolves to the latest version.
+bibentry(
+  bibtype = "Manual",
+  title = "{scaleoverlap}: Visualise and Quantify Content Overlap Between Measurement Scales",
+  author = person("Constantin Yves", "Plessen",
+                  comment = c(ORCID = "0000-0002-4907-3505")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  doi = "10.5281/zenodo.25098522",
+  url = "https://github.com/cyplessen/scaleoverlap"
+)
