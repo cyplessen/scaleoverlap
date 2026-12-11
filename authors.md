@@ -8,16 +8,18 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/cyplessen/scaleoverlap/blob/v0.1.0/DESCRIPTION)
+[`inst/CITATION`](https://github.com/cyplessen/scaleoverlap/blob/main/inst/CITATION)
 
 Plessen C (2026). *scaleoverlap: Visualise and Quantify Content Overlap
-Between Measurement Scales*. R package version 0.1.0,
-<https://github.com/cyplessen/scaleoverlap>.
+Between Measurement Scales*.
+[doi:10.5281/zenodo.25098522](https://doi.org/10.5281/zenodo.25098522).
+R package version 0.1.0, <https://github.com/cyplessen/scaleoverlap>.
 
     @Manual{,
-      title = {scaleoverlap: Visualise and Quantify Content Overlap Between Measurement Scales},
+      title = {{scaleoverlap}: Visualise and Quantify Content Overlap Between Measurement Scales},
       author = {Constantin Yves Plessen},
       year = {2026},
       note = {R package version 0.1.0},
+      doi = {10.5281/zenodo.25098522},
       url = {https://github.com/cyplessen/scaleoverlap},
     }

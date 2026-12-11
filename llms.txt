@@ -1,5 +1,7 @@
 # scaleoverlap
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25098522.svg)](https://doi.org/10.5281/zenodo.25098522)
+
 Scales that claim to measure the same construct often ask about
 different things. `scaleoverlap` takes an item bank in which every item
 is coded to one or more content domains, computes which scale covers
@@ -172,6 +174,19 @@ this package. They are not a published content analysis. Read the
 vignette
 [`vignette("example-banks")`](https://cyplessen.github.io/scaleoverlap/articles/example-banks.md)
 before using them for anything but trying out the package.
+
+## Citation
+
+If you use scaleoverlap, please cite it:
+
+> Plessen, C. Y. (2026). *scaleoverlap: Visualise and quantify content
+> overlap between measurement scales* (Version 0.1.0) \[R package\].
+> <https://doi.org/10.5281/zenodo.25098522>
+
+`citation("scaleoverlap")` gives the same in R. The DOI above always
+points to the latest version; each version also has its own DOI on
+Zenodo (0.1.0:
+[10.5281/zenodo.25098523](https://doi.org/10.5281/zenodo.25098523)).
 
 ## Reference
 
