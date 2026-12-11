@@ -1,0 +1,110 @@
+---
+title: "Get started with scaleoverlap"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with scaleoverlap}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 6,
+  dpi = 96
+)
+```
+
+Scales that claim to measure the same construct often ask about different
+things. `scaleoverlap` takes an item bank in which every item is coded to one
+or more content domains, computes which scale covers which domain and how
+strongly the scales overlap, and draws the result.
+
+```{r setup}
+library(scaleoverlap)
+```
+
+## An item bank
+
+An item bank is a table with one row per link between an item and a content
+domain. The package ships example banks; the depression bank holds the eight
+scales of the worked example, seven of them with the coding of Fried (2017).
+What each example bank holds is described in `vignette("example-banks")`.
+
+```{r bank}
+depression <- example_item_bank("depression")
+head(depression)
+```
+
+## The numbers
+
+`summarise_overlap()` gives the headline numbers, `summarise_scales()` one row
+per scale and `jaccard_pairs()` one row per pair of scales.
+
+```{r numbers}
+summarise_overlap(depression)
+summarise_scales(depression)
+```
+
+## The figures
+
+`plot_coverage_radial()` draws each scale as a ring and each content domain as
+a spoke. Domains run clockwise from the most to the least widely covered.
+
+```{r radial, fig.height = 8}
+plot_coverage_radial(depression)
+```
+
+`plot_coverage_matrix()` shows the same as a grid, which is easier to read
+exactly.
+
+```{r matrix, fig.height = 9}
+plot_coverage_matrix(depression)
+```
+
+The overlap of two scales is the Jaccard index: the number of domains both
+cover, divided by the number of domains at least one of them covers.
+`plot_jaccard_heatmap()` shows every pair, `plot_scale_overlap()` how each
+scale relates to all the others.
+
+```{r heatmap}
+plot_jaccard_heatmap(depression)
+```
+
+```{r scale-overlap}
+plot_scale_overlap(depression)
+```
+
+## Your own scales
+
+Three columns are required: the item, the scale it belongs to and the content
+domain it measures. `as_item_bank()` takes a data frame and the names of these
+columns; `read_item_bank()` reads a CSV file in the format of
+`item_bank_template()`.
+
+```{r template}
+item_bank_template()
+```
+
+```{r own, eval = FALSE}
+my_coding <- read.csv("my_coding.csv")
+
+bank <- as_item_bank(
+  my_coding,
+  item_id = "id",
+  scale = "questionnaire",
+  domain = "symptom"
+)
+```
+
+## The app
+
+`run_overlap_app()` opens a Shiny app that gives access to the same functions
+without writing code: load an example or upload a file, choose the scales, and
+download every figure and table.
+
+```{r app, eval = FALSE}
+run_overlap_app()
+```

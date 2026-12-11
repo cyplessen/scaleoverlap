@@ -1,0 +1,44 @@
+# Website of the package, built by .github/workflows/pkgdown.yaml and served
+# by GitHub Pages from the branch gh-pages.
+url: https://cyplessen.github.io/scaleoverlap/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Item banks
+    desc: Read, build and load the one data structure of the package.
+    contents:
+      - as_item_bank
+      - read_item_bank
+      - item_bank_template
+      - example_item_bank
+  - title: Overlap statistics
+    contents:
+      - coverage_table
+      - coverage_matrix
+      - jaccard_pairs
+      - jaccard_matrix
+      - summarise_overlap
+      - summarise_scales
+      - summarise_domains
+  - title: Figures
+    contents:
+      - plot_coverage_radial
+      - plot_coverage_matrix
+      - plot_jaccard_heatmap
+      - plot_scale_overlap
+      - highlight_scales
+      - suggest_matrix_height
+  - title: App
+    contents:
+      - run_overlap_app
+  - title: Package
+    contents:
+      - scaleoverlap-package
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - example-banks

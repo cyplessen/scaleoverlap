@@ -1,0 +1,38 @@
+Package: scaleoverlap
+Title: Visualise and Quantify Content Overlap Between Measurement Scales
+Version: 0.1.0
+Authors@R:
+    person("Constantin Yves", "Plessen", email = "34313394+cyplessen@users.noreply.github.com",
+           role = c("aut", "cre", "cph"))
+Description: Scales that claim to measure the same construct often ask about
+    different things. 'scaleoverlap' takes an item bank in which every item is
+    coded to one or more content domains, computes which scale covers which
+    domain and how strongly the scales overlap (Jaccard index), and draws the
+    result. It works for any construct: depression, anxiety, wellbeing or
+    anything else that can be coded item by item. A 'shiny' app gives access
+    to the same functions without writing code. The approach follows the
+    content analysis of depression scales by Fried (2017)
+    <doi:10.1016/j.jad.2016.10.019>.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    bslib (>= 0.5.0),
+    dplyr,
+    ggplot2 (>= 3.4.0),
+    rlang,
+    shiny,
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/cyplessen/scaleoverlap,
+    https://cyplessen.github.io/scaleoverlap/
+BugReports: https://github.com/cyplessen/scaleoverlap/issues
+Config/roxygen2/version: 8.0.0

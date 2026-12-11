@@ -1,0 +1,20 @@
+# Citation metadata read by GitHub ("Cite this repository") and by Zenodo.
+# The DOI is added once Zenodo has minted it for v0.1.0.
+cff-version: 1.2.0
+message: "If you use scaleoverlap, please cite it as below."
+type: software
+title: "scaleoverlap: Visualise and Quantify Content Overlap Between Measurement Scales"
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/cyplessen/scaleoverlap"
+authors:
+  - family-names: Plessen
+    given-names: Constantin Yves
+    # TODO(Yves): add orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
+keywords:
+  - R
+  - psychometrics
+  - content overlap
+  - measurement scales
+  - Jaccard index

@@ -1,0 +1,13 @@
+{
+  "title": "scaleoverlap: Visualise and Quantify Content Overlap Between Measurement Scales",
+  "upload_type": "software",
+  "description": "R package and Shiny app that computes which scale covers which content domain and how strongly measurement scales overlap (Jaccard index), and draws the result. Alpha release.",
+  "creators": [
+    {
+      "name": "Plessen, Constantin Yves"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["R", "psychometrics", "content overlap", "measurement scales", "Jaccard index"],
+  "version": "0.1.0"
+}

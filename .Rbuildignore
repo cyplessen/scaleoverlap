@@ -1,0 +1,16 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^README\.md$
+^CLAUDE\.md$
+^dev$
+^\.github$
+^\.claude$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^man/figures$
+^CITATION\.cff$
+^\.zenodo\.json$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

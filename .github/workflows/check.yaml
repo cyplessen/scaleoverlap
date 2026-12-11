@@ -1,0 +1,104 @@
+# Runs on every push to main: regenerates the documentation, redraws the
+# figures and runs R CMD check (which includes the tests).
+#
+# Two things are written back to the repository:
+#   1. NAMESPACE, man/ and man/figures/ go to main, so the repository is always
+#      installable and the README always shows the current figures.
+#   2. The logs and figures of the run go to the side branch `ci-output`, so a
+#      run can be inspected with a plain `git fetch origin ci-output`.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v4
+
+      # The vignettes are built with rmarkdown, which needs pandoc.
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck, any::roxygen2, any::pkgload, any::ragg
+          needs: check
+
+      # Each of the three steps writes its output to a file and is allowed to
+      # fail, so that the logs of a broken run still get published below.
+      - name: Write NAMESPACE and help pages
+        id: document
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ../ci-output
+          Rscript -e 'roxygen2::roxygenise()' 2>&1 | tee ../ci-output/1_document.txt
+
+      - name: Draw the figures
+        id: figures
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          Rscript dev/render_figures.R 2>&1 | tee ../ci-output/2_figures.txt
+
+      - name: R CMD check
+        id: rcmdcheck
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "warning", check_dir = "../check")' 2>&1 | tee ../ci-output/3_check.txt
+
+      - name: Publish logs and figures to the ci-output branch
+        if: always() && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          cp ../check/*.Rcheck/00check.log ../ci-output/ 2>/dev/null || true
+          cp ../check/*.Rcheck/tests/testthat.Rout* ../ci-output/ 2>/dev/null || true
+          cp -r man/figures ../ci-output/figures 2>/dev/null || true
+          echo "commit: ${GITHUB_SHA}" > ../ci-output/0_summary.txt
+          echo "document: ${{ steps.document.outcome }}" >> ../ci-output/0_summary.txt
+          echo "figures: ${{ steps.figures.outcome }}" >> ../ci-output/0_summary.txt
+          echo "check: ${{ steps.rcmdcheck.outcome }}" >> ../ci-output/0_summary.txt
+          cd ../ci-output
+          git init --quiet --initial-branch=ci-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit --quiet --message "Output of the check run for ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output
+
+      - name: Commit generated files to main
+        if: github.event_name == 'push' && steps.document.outcome == 'success'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add NAMESPACE man
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit --message "Regenerate documentation and figures [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Fail the run if a step failed
+        if: steps.document.outcome != 'success' || steps.figures.outcome != 'success' || steps.rcmdcheck.outcome != 'success'
+        run: exit 1

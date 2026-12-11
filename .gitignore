@@ -1,0 +1,24 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+*.Rcheck/
+*.tar.gz
+dev/figures/
+
+# Built vignettes and pkgdown site
+inst/doc
+docs/
+
+# Instrument wording, publisher PDFs and paper drafts belong in the papers
+# repository (scaleoverlap-papers), never here.
+pdf/
+item_database
+original
+paper
+dev/build_item_database.R
+dev/check_item_database.R
+dev/wording_entry
+dev/double_rating
+data-raw

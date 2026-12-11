@@ -1,0 +1,147 @@
+# scaleoverlap
+
+Scales that claim to measure the same construct often ask about different
+things. `scaleoverlap` takes an item bank in which every item is coded to one or
+more content domains, computes which scale covers which domain and how strongly
+the scales overlap, and draws the result.
+
+It works for any construct. Depression scales are the worked example, following
+the content analysis of Fried (2017). A second example compares scales of
+wellbeing, happiness, meaning, psychological richness and openness, a third
+nine scales used in research on traditional masculinity ideology
+(`example_item_bank("masculinity")`).
+
+## Install
+
+```r
+# install.packages("pak")
+pak::pak("cyplessen/scaleoverlap")
+```
+
+## The idea in five lines
+
+```r
+library(scaleoverlap)
+
+depression <- example_item_bank("depression")
+
+summarise_overlap(depression)     # headline numbers
+plot_coverage_radial(depression)  # the figure
+run_overlap_app()                 # the same, point and click
+```
+
+## Your own scales
+
+An item bank is a table with one row per item and three required columns: the
+item, the scale it belongs to and the content domain it measures.
+
+```r
+my_coding <- read.csv("my_coding.csv")
+
+bank <- as_item_bank(
+  my_coding,
+  item_id = "id",
+  scale = "questionnaire",
+  domain = "symptom"
+)
+```
+
+Three optional columns add detail:
+
+* `direct`: does the item measure the domain in its own right (`TRUE`), or is
+  the domain only one part of a broader item (`FALSE`)? Filled points versus
+  hollow points in the figures.
+* `construct`: what the scale is meant to measure. Needed when the bank mixes
+  scales of different constructs.
+* `item_text`: the wording, for your own reference.
+
+An item that touches several domains is written with a separator,
+`"Early insomnia; Hypersomnia"`, or on several rows. If there is no `direct`
+column, items with one domain count as direct and items with several domains as
+indirect. `item_bank_template()` returns a small table that shows all of this.
+
+## Figures
+
+### Which scale covers which content
+
+`plot_coverage_radial()` draws each scale as a ring and each content domain as a
+spoke. Domains run clockwise from the most to the least widely covered.
+
+![Radial coverage plot of eight depression scales](man/figures/depression_radial.png)
+
+`plot_coverage_matrix()` shows the same information as a grid, which is easier
+to read exactly.
+
+![Coverage matrix of eight depression scales](man/figures/depression_matrix.png)
+
+The palette has twenty colours, so up to twenty scales get a colour each. The
+first eight are the most distinct; the more scales a figure has, the closer
+some of its colours are, and the labels of the rings and columns say which
+scale is which. With more than twenty scales all points are drawn in one
+colour. When a figure makes a point about a few scales, highlight them and
+draw the others in grey:
+
+```r
+update <- example_item_bank("depression_update")  # eighteen scales
+
+new_scales <- highlight_scales(update, scales = c("PROMIS", "MDRS-22", "GMDS"))
+plot_coverage_radial(update, colours = new_scales)
+```
+
+### How much two scales share
+
+The overlap of two scales is the Jaccard index: the number of domains both
+cover, divided by the number of domains at least one of them covers.
+
+`plot_jaccard_heatmap()` shows every pair, `plot_scale_overlap()` shows how each
+scale relates to all the others.
+
+![Jaccard heat map of eight depression scales](man/figures/depression_heatmap.png)
+
+![Overlap of each depression scale with the others](man/figures/depression_scale_overlap.png)
+
+## Scales of different constructs
+
+When a bank has a `construct` column, the coverage plots can be coloured by
+construct, and `plot_scale_overlap()` marks pairs of scales that target the same
+construct. Scales of the same construct should share more content than scales of
+different constructs. Whether they do is an empirical question.
+
+```r
+wellbeing <- example_item_bank("wellbeing")
+
+plot_coverage_radial(wellbeing, colour_by = "construct")
+plot_scale_overlap(wellbeing)
+
+# Mean overlap within and between constructs
+pairs <- jaccard_pairs(wellbeing)
+tapply(pairs$jaccard, pairs$same_construct, mean)
+```
+
+![Radial coverage plot of eight wellbeing scales](man/figures/wellbeing_radial.png)
+
+![Overlap of each wellbeing scale with the others](man/figures/wellbeing_scale_overlap.png)
+
+## Functions
+
+| Step | Functions |
+|------|-----------|
+| Read | `as_item_bank()`, `read_item_bank()`, `example_item_bank()`, `item_bank_template()` |
+| Quantify | `coverage_table()`, `coverage_matrix()`, `jaccard_pairs()`, `jaccard_matrix()` |
+| Summarise | `summarise_overlap()`, `summarise_scales()`, `summarise_domains()` |
+| Draw | `plot_coverage_radial()`, `plot_coverage_matrix()`, `plot_jaccard_heatmap()`, `plot_scale_overlap()`, `highlight_scales()` |
+| App | `run_overlap_app()` |
+
+## About the example data
+
+Seven of the depression scales carry the coding published by Fried (2017).
+All other example codings are illustrative and were written for this package.
+They are not a published content analysis. Read the vignette
+`vignette("example-banks")` before using them for anything but trying out the
+package.
+
+## Reference
+
+Fried, E. I. (2017). The 52 symptoms of major depression: Lack of content
+overlap among seven common depression scales. *Journal of Affective Disorders,
+208*, 191-197.
