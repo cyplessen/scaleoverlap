@@ -1,0 +1,10 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  example-banks: example-banks.html
+  scaleoverlap: scaleoverlap.html
+last_built: 2026-12-11T16:47Z
+urls:
+  reference: https://cyplessen.github.io/scaleoverlap/reference
+  article: https://cyplessen.github.io/scaleoverlap/articles

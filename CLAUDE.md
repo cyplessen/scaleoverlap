@@ -1,0 +1,148 @@
+# scaleoverlap: notes for Claude Code
+
+R package + Shiny app that quantifies and draws the content overlap
+between measurement scales. Owner: Yves (Constantin Yves Plessen). This
+file is public: it holds nothing about unpublished papers, co-authors or
+instrument wording.
+
+## Two repositories (since 2026-12-11)
+
+- `cyplessen/scaleoverlap` (this one, `~/git/scaleoverlap`): the package
+  and nothing else. All package code is written here. Public once Yves
+  switches it; Zenodo archives its releases.
+- `cyplessen/scaleoverlap-papers` (private,
+  `~/git/scaleoverlap-papers`): the paper drafts, their item banks, the
+  item database with instrument wording, the double rating and the
+  coding sheets. It uses this package as an installed package
+  ([`library(scaleoverlap)`](https://github.com/cyplessen/scaleoverlap),
+  installed from a tag), never by path.
+- Never copy instrument wording, paper drafts, publisher PDFs or
+  anything of the papers repository into this one. `.gitignore` lists
+  those paths as a guard.
+- The example banks in `inst/extdata/` are copies of the banks in the
+  papers repository (`data/`), refreshed by hand when a release needs
+  it. The papers repository is where codings change.
+
+## Release and DOI
+
+- v0.1.0 is the first release, planned as a GitHub pre-release archived
+  on Zenodo. Before it: the repo is public (Yves), Zenodo’s GitHub
+  switch is on for it (Yves), Yves’s ORCID goes into `CITATION.cff` and
+  `.zenodo.json` (still missing). After it: DOI badge in README and
+  citation.
+- Eiko Fried agreed by email on 2026-12-11 that the coding of
+  Fried (2017) may be redistributed in this package. The supplement is
+  under Elsevier’s standard licence. His corrected code is on OSF
+  (<https://osf.io/zs2cn/>); the correction changes only the averaging,
+  and the bank reproduces the corrected matrix exactly (a test checks
+  the mean overlap of 0.41).
+- The only instrument wording in the repository is in labels of the
+  TMS-28, which is CC BY 4.0. All other banks hold short content labels.
+
+## Before CRAN (open, Yves decides)
+
+1.  Maintainer email: CRAN needs an address that receives mail. The
+    GitHub no-reply address in DESCRIPTION will be rejected.
+2.  Licences of the instruments behind the example banks (content labels
+    only, but check the commercial ones: BDI, HADS, BASIS-24, CMNI).
+3.  The repo must be public, otherwise the URLs in DESCRIPTION are 404.
+4.  Run win-builder and a Linux check, then fill in `cran-comments.md`.
+
+## State of the code
+
+The first version was written in a cloud session without R. On
+2026-12-01 it was run for the first time on Yves’s Mac (R 4.4.2):
+
+Documentation generated (`roxygen2::roxygenise()`; NAMESPACE and `man/`
+now come from roxygen2 8.0.0)
+
+Tests run and passing: 270 expectations, 0 failures (2026-12-03)
+
+`R CMD check --as-cran --no-manual`: 0 errors, 0 warnings, 3 notes (new
+submission and 404 on the GitHub URLs while the repo is private; “unable
+to verify current time”; no pandoc on this machine)
+
+`R CMD check` including the PDF manual. It fails on this Mac only
+because TinyTeX lacks `makeindex` and the Courier font
+(`tlmgr install makeindex courier`). The manual itself compiles.
+
+`Rscript dev/render_figures.R` run and every figure looked at
+
+[`run_overlap_app()`](https://cyplessen.github.io/scaleoverlap/reference/run_overlap_app.md)
+opened and clicked through (both examples, an upload, unticking scales,
+every download as PNG, PDF and CSV)
+
+devtools, usethis, rcmdcheck and pandoc are not installed on this Mac.
+Use `roxygen2::roxygenise()`,
+[`testthat::test_local()`](https://testthat.r-lib.org/reference/test_package.html)
+and `R CMD build` / `R CMD check` directly, or install devtools.
+
+What changed when the code first ran:
+
+- `stats` was dropped from Imports (never used).
+- Radial plot: the limits follow where each label ends instead of the
+  longest label on all sides, and the wedge padding went from 0.03 to
+  0.05.
+- `theme_overlap()` stacks two legends instead of placing them side by
+  side (the right one was cut off in the wellbeing matrix).
+- App: `page_sidebar(fillable = FALSE)`. With the default the radial
+  plot failed with “figure margins too large” in a small window.
+
+On this Mac, building the vignettes needs
+`RSTUDIO_PANDOC=/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64`,
+and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale
+without).
+
+## Conventions (Yves’s R house style)
+
+- Don’t be smart, be clear. Named intermediate steps over dense
+  pipelines.
+- snake_case everywhere. Functions are verbs.
+- Comments say why, not what. Every analytic fork is marked with “Fork:”
+  and names the alternative.
+- One function, one job; no hidden globals. Every function testable on
+  the toy bank.
+- Figures: never bar charts. Our World in Data style: direct labels,
+  hairline gridlines, title / subtitle / caption hierarchy. Text is
+  never drawn in a series colour.
+- The palette in `R/plot_helpers.R` has twenty colours in a fixed order
+  and is never recycled; past twenty groups colour is switched off. The
+  first eight are the original ones and must not change. Yves decided
+  this on 2026-12-02 (nine masculinity scales in one colour looked bad),
+  reversing his decision of the day before against a longer palette. The
+  twelve added colours lean towards purple and magenta, because that is
+  where room was left; several other weightings of the search gave the
+  same. Some pairs among twenty are close, so labels carry identity and
+  [`highlight_scales()`](https://cyplessen.github.io/scaleoverlap/reference/highlight_scales.md)
+  stays the tool for a figure about a few scales.
+- No renv, no targets.
+- No new dependency without asking Yves first.
+- Commit or push only when Yves asks. Small commits, one purpose each.
+- Never open or list a folder named `sensitive`.
+
+## Layout
+
+- `R/item_bank.R`: the one data structure (a plain tibble, one row per
+  item-domain link) and everything that reads it.
+- `R/coverage.R`, `R/jaccard.R`, `R/summaries.R`: the numbers.
+- `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme,
+  ordering.
+- `R/app.R`: the Shiny app. It only calls exported functions.
+- `inst/extdata/*.csv`: the example item banks, also the input format
+  examples. The eight established depression scales are stored in both
+  depression files; a test checks that their coding is identical.
+- `vignettes/`: “Get started” (`scaleoverlap.Rmd`) and “The example item
+  banks” (`example-banks.Rmd`, what each bank holds and how it was
+  coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).
+- `_pkgdown.yml`, `.github/workflows/pkgdown.yaml`: the website,
+  published to the branch gh-pages. GitHub Pages must be switched on
+  (source: gh-pages) once the repo is public.
+- `.github/workflows/check.yaml`: document + figures + R CMD check on
+  push; commits generated files to main and logs to the branch
+  `ci-output`.
+- `dev/render_figures.R`: draws all README figures into `man/figures/`.
+- `CITATION.cff`, `.zenodo.json`: citation metadata for GitHub and
+  Zenodo.
+- `cran-comments.md`, `NEWS.md`: for the CRAN submission.
+- `.claude/launch.json`: starts the app for the preview pane of Claude
+  Code.
