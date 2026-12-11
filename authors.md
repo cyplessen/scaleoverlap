@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/cyplessen/scaleoverlap/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/cyplessen/scaleoverlap/blob/v0.1.0/DESCRIPTION)
 
 Plessen C (2026). *scaleoverlap: Visualise and Quantify Content Overlap
 Between Measurement Scales*. R package version 0.1.0,
