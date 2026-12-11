@@ -51,9 +51,10 @@ Useful links:
 ## Author
 
 **Maintainer**: Constantin Yves Plessen
-<34313394+cyplessen@users.noreply.github.com> \[copyright holder\]
+<34313394+cyplessen@users.noreply.github.com>
+([ORCID](https://orcid.org/0000-0002-4907-3505)) \[copyright holder\]
 
 Authors:
 
 - Constantin Yves Plessen <34313394+cyplessen@users.noreply.github.com>
-  \[copyright holder\]
+  ([ORCID](https://orcid.org/0000-0002-4907-3505)) \[copyright holder\]
