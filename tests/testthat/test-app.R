@@ -62,18 +62,6 @@ test_that("colouring by construct falls back to scales when there are no constru
   })
 })
 
-test_that("the depression update example loads in the app and can be coloured by construct", {
-  shiny::testServer(app_server, {
-    session$setInputs(
-      data_source = "depression_update", colour_by = "construct",
-      domain_order = "frequency", direct_only = FALSE
-    )
-    expect_equal(nlevels(selected_bank()$scale), 18)
-    expect_equal(colour_by(), "construct")
-    expect_true(inherits(radial_plot(), "ggplot"))
-  })
-})
-
 test_that("describe_colouring() explains every case in which colour is not one colour per group", {
   expect_equal(describe_colouring("scale", group_count = 8, highlighted_count = 0), "")
   expect_equal(describe_colouring("scale", group_count = 20, highlighted_count = 0), "")
@@ -87,10 +75,10 @@ test_that("describe_colouring() explains every case in which colour is not one c
 test_that("the app highlights the ticked scales", {
   shiny::testServer(app_server, {
     session$setInputs(
-      data_source = "depression_update", colour_by = "scale",
+      data_source = "depression", colour_by = "scale",
       domain_order = "frequency", direct_only = FALSE
     )
-    # Eighteen scales coloured by scale: a colour each, so nothing to explain.
+    # Eight scales coloured by scale: a colour each, so nothing to explain.
     expect_null(highlight_colours())
     expect_equal(output$colour_note, "")
 
@@ -98,17 +86,17 @@ test_that("the app highlights the ticked scales", {
     expect_match(output$colour_note, "Tick the scales")
     expect_true(inherits(radial_plot(), "ggplot"))
 
-    session$setInputs(highlighted_scales = c("PROMIS", "MDRS-22", "GMDS"))
+    session$setInputs(highlighted_scales = c("PHQ-9", "BDI", "HRSD"))
     colours <- highlight_colours()
-    expect_equal(unname(colours[c("PROMIS", "MDRS-22", "GMDS")]), series_colours[1:3])
-    expect_equal(sum(colours == background_series_colour), 15)
+    expect_equal(unname(colours[c("PHQ-9", "BDI", "HRSD")]), series_colours[1:3])
+    expect_equal(sum(colours == background_series_colour), 5)
     expect_equal(output$colour_note, "")
     expect_true(inherits(radial_plot(), "ggplot"))
     expect_true(inherits(matrix_plot(), "ggplot"))
 
     # A highlighted scale that is unticked from the comparison is ignored.
-    session$setInputs(scales = setdiff(levels(item_bank()$scale), "GMDS"))
-    expect_equal(highlighted_scales(), c("PROMIS", "MDRS-22"))
+    session$setInputs(scales = setdiff(levels(item_bank()$scale), "HRSD"))
+    expect_equal(highlighted_scales(), c("PHQ-9", "BDI"))
   })
 })
 
@@ -146,21 +134,6 @@ test_that("the app explains a figure in one colour and too many highlighted scal
     )
     expect_error(highlight_colours(), "At most 20 scales")
     expect_match(output$colour_note, "At most 20")
-  })
-})
-
-test_that("the masculinity example loads in the app", {
-  shiny::testServer(app_server, {
-    session$setInputs(
-      data_source = "masculinity", colour_by = "construct",
-      domain_order = "frequency", direct_only = FALSE
-    )
-    expect_equal(nlevels(selected_bank()$scale), 9)
-    expect_equal(colour_by(), "construct")
-    # Nine constructs get a colour each, so there is nothing to explain.
-    expect_equal(output$colour_note, "")
-    expect_true(inherits(radial_plot(), "ggplot"))
-    expect_true(inherits(matrix_plot(), "ggplot"))
   })
 })
 

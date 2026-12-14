@@ -45,8 +45,7 @@ guess_column <- function(column_names, candidates) {
 
 #' Read the raw data frame the user selected
 #'
-#' @param data_source `"depression"`, `"depression_update"`, `"wellbeing"`,
-#'   `"masculinity"` or `"upload"`.
+#' @param data_source `"depression"`, `"wellbeing"` or `"upload"`.
 #' @param upload_path Path of the uploaded file, or `NULL`.
 #' @return A data frame, not yet in item bank format.
 #' @noRd
@@ -145,9 +144,7 @@ app_ui <- function() {
       label = "Item bank",
       choices = c(
         "Example: depression scales" = "depression",
-        "Example: depression scales of trials and for depression in men" = "depression_update",
         "Example: wellbeing scales" = "wellbeing",
-        "Example: masculinity scales" = "masculinity",
         "Upload my own coding (CSV)" = "upload"
       )
     ),

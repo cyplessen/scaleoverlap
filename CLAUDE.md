@@ -118,8 +118,11 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
 - `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme, ordering.
 - `R/app.R`: the Shiny app. It only calls exported functions.
 - `inst/extdata/*.csv`: the example item banks, also the input format examples.
-  The eight established depression scales are stored in both depression
-  files; a test checks that their coding is identical.
+  Three banks: depression, depression_llm, wellbeing. The banks of the two
+  papers in preparation (depression update, masculinity) were taken out on
+  2026-12-14 before the CRAN submission, because CRAN archives every version
+  for good and their coding still changes. They live in the papers
+  repository and come back in a later release once a paper is out.
 - `vignettes/`: "Get started" (`scaleoverlap.Rmd`) and "The example item
   banks" (`example-banks.Rmd`, what each bank holds and how it was coded).
   knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).

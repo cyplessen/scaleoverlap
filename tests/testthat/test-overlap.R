@@ -220,28 +220,6 @@ test_that("the seven scales of Fried (2017) reproduce the tables of that paper",
   expect_equal(ours_per_scale[names(corrected)], corrected)
 })
 
-test_that("the depression update example gives the documented overlap", {
-  bank <- example_item_bank("depression_update")
-  overview <- summarise_overlap(bank)
-
-  # Values computed independently in Python from the same CSV file.
-  expect_equal(overview$n_scales, 18)
-  expect_equal(overview$n_items, 313)
-  expect_equal(overview$n_domains, 74)
-  expect_equal(round(overview$mean_jaccard, 3), 0.246)
-  expect_equal(overview$min_jaccard, 0)
-  expect_equal(round(overview$max_jaccard, 2), 0.73)
-  expect_equal(overview$n_domains_one_scale, 23)
-  expect_equal(overview$n_domains_all_scales, 0)
-
-  # Same construct: 120 pairs among the sixteen depression scales and the
-  # pair of the two male-specific scales.
-  pairs <- jaccard_pairs(bank)
-  expect_equal(sum(pairs$same_construct), 121)
-  expect_equal(round(mean(pairs$jaccard[pairs$same_construct]), 3), 0.282)
-  expect_equal(round(mean(pairs$jaccard[!pairs$same_construct]), 3), 0.113)
-})
-
 test_that("the wellbeing example gives the documented overlap", {
   overview <- summarise_overlap(example_item_bank("wellbeing"))
 
@@ -249,26 +227,4 @@ test_that("the wellbeing example gives the documented overlap", {
   expect_equal(overview$n_domains, 38)
   expect_equal(round(overview$mean_jaccard, 3), 0.041)
   expect_equal(overview$n_domains_one_scale, 26)
-})
-
-test_that("the masculinity example gives the documented overlap", {
-  bank <- example_item_bank("masculinity")
-  overview <- summarise_overlap(bank)
-
-  # Values computed independently in Python from the same CSV file.
-  expect_equal(overview$n_items, 173)
-  expect_equal(overview$n_domains, 51)
-  expect_equal(round(overview$mean_jaccard, 3), 0.072)
-  expect_equal(overview$min_jaccard, 0)
-  expect_equal(round(overview$max_jaccard, 3), 0.3)
-  expect_equal(overview$n_domains_one_scale, 35)
-  expect_equal(overview$n_domains_all_scales, 0)
-
-  # 16 of the 36 pairs share no domain at all. The GRDS and the PMB share
-  # none with any other scale.
-  pairs <- jaccard_pairs(bank)
-  expect_equal(sum(pairs$jaccard == 0), 16)
-  scale_summary <- summarise_scales(bank)
-  without_overlap <- as.character(scale_summary$scale[scale_summary$mean_jaccard == 0])
-  expect_equal(without_overlap, c("GRDS", "PMB"))
 })

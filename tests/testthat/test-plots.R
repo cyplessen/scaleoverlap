@@ -85,7 +85,7 @@ test_that("every plot function builds on the toy bank", {
 })
 
 test_that("every plot function builds on the example banks, without warnings", {
-  for (name in c("depression", "depression_update", "wellbeing", "masculinity")) {
+  for (name in c("depression", "wellbeing")) {
     bank <- example_item_bank(name)
 
     expect_no_warning(ggplot2::ggplot_build(plot_coverage_radial(bank)))
@@ -129,7 +129,7 @@ test_that("the palette has twenty different colours and starts with the first ei
 })
 
 test_that("up to twenty scales get a colour each, without a message", {
-  eighteen_scales <- example_item_bank("depression_update")
+  eighteen_scales <- make_wide_bank(18)
   expect_no_message(figure <- plot_coverage_radial(eighteen_scales))
   expect_no_error(ggplot2::ggplot_build(figure))
 
@@ -147,13 +147,13 @@ test_that("a bank with more than twenty scales still draws, in one colour", {
 })
 
 test_that("highlight_scales() gives hues to the chosen scales and grey to the rest", {
-  bank <- example_item_bank("depression_update")
-  colours <- highlight_scales(bank, scales = c("GMDS", "PROMIS"))
+  bank <- example_item_bank("depression")
+  colours <- highlight_scales(bank, scales = c("BDI", "PHQ-9"))
 
   expect_equal(names(colours), levels(bank$scale))
   # Hues follow the order of the bank, not the order of the request.
-  expect_equal(unname(colours[c("PROMIS", "GMDS")]), series_colours[1:2])
-  expect_true(all(colours[setdiff(names(colours), c("PROMIS", "GMDS"))] == background_series_colour))
+  expect_equal(unname(colours[c("PHQ-9", "BDI")]), series_colours[1:2])
+  expect_true(all(colours[setdiff(names(colours), c("PHQ-9", "BDI"))] == background_series_colour))
 
   # The vector is what the two coverage figures expect, and no message about
   # too many groups appears.
