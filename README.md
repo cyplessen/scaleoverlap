@@ -14,9 +14,24 @@ wellbeing, happiness, meaning, psychological richness and openness
 
 ## Install
 
+scaleoverlap is published on
+[R-universe](https://cyplessen.r-universe.dev/scaleoverlap). The second
+repository in the call is CRAN, which holds the packages scaleoverlap depends
+on.
+
+```r
+install.packages(
+  "scaleoverlap",
+  repos = c("https://cyplessen.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+R-universe always holds the latest version. To install one fixed release, for
+example to reproduce a paper, install its tag from GitHub:
+
 ```r
 # install.packages("pak")
-pak::pak("cyplessen/scaleoverlap")
+pak::pak("cyplessen/scaleoverlap@v0.1.0")
 ```
 
 ## The idea in five lines
