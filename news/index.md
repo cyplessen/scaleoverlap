@@ -36,14 +36,8 @@ First release.
   opens a Shiny app that gives access to the same functions without
   writing code.
 - Example item banks: eight depression scales, seven of them with the
-  coding published by Fried (2017); the same scales with the PROMIS
-  Depression item bank, the MDRS-22, the Gotland Male Depression Scale
-  and seven further self-report scales used in trials of psychotherapy
-  added (`"depression_update"`, eighteen scales); a pool of
-  language-model-written depression items; eight wellbeing scales; and
-  nine scales used in research on traditional masculinity ideology
-  (`"masculinity"`: CMNI-30, MRNI-SF, GRCS-SF, GRDS, PMB, MSEN-25, Man
-  Box, TMS-28, GEM).
+  coding published by Fried (2017); a pool of language-model-written
+  depression items; and eight wellbeing scales.
 - Two vignettes: “Get started with scaleoverlap” and “The example item
   banks”, which describes what each example bank holds and how it was
   coded.

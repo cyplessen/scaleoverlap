@@ -57,7 +57,7 @@
 </h1></div>
 <p><a href="https://doi.org/10.5281/zenodo.25098522" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25098522.svg" alt="DOI"></a></p>
 <p>Scales that claim to measure the same construct often ask about different things. <code>scaleoverlap</code> takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap, and draws the result.</p>
-<p>It works for any construct. Depression scales are the worked example, following the content analysis of Fried (2017). A second example compares scales of wellbeing, happiness, meaning, psychological richness and openness, a third nine scales used in research on traditional masculinity ideology (<code>example_item_bank("masculinity")</code>).</p>
+<p>It works for any construct. Depression scales are the worked example, following the content analysis of Fried (2017). A second example compares scales of wellbeing, happiness, meaning, psychological richness and openness (<code>example_item_bank("wellbeing")</code>).</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -117,10 +117,10 @@
 </div>
 <p>The palette has twenty colours, so up to twenty scales get a colour each. The first eight are the most distinct; the more scales a figure has, the closer some of its colours are, and the labels of the rings and columns say which scale is which. With more than twenty scales all points are drawn in one colour. When a figure makes a point about a few scales, highlight them and draw the others in grey:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">update</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"depression_update"</span><span class="op">)</span>  <span class="co"># eighteen scales</span></span>
+<code class="sourceCode R"><span><span class="va">depression</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"depression"</span><span class="op">)</span>  <span class="co"># eight scales</span></span>
 <span></span>
-<span><span class="va">new_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">update</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PROMIS"</span>, <span class="st">"MDRS-22"</span>, <span class="st">"GMDS"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">update</span>, colours <span class="op">=</span> <span class="va">new_scales</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">two_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">depression</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ-9"</span>, <span class="st">"BDI"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">depression</span>, colours <span class="op">=</span> <span class="va">two_scales</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-much-two-scales-share">How much two scales share<a class="anchor" aria-label="anchor" href="#how-much-two-scales-share"></a>
