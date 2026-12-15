@@ -28,7 +28,7 @@ distinct. At most twenty scales can be highlighted. With more than twenty
 scales and no highlighting, all points are drawn in one colour.
 }
 \examples{
-bank <- example_item_bank("depression_update")
-colours <- highlight_scales(bank, scales = c("PROMIS", "MDRS-22", "GMDS"))
+bank <- example_item_bank("depression")
+colours <- highlight_scales(bank, scales = c("PHQ-9", "BDI"))
 plot_coverage_radial(bank, colours = colours)
 }

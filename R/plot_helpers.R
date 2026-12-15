@@ -120,8 +120,8 @@ assign_group_colours <- function(groups, colours = NULL) {
 #' @return A named character vector with one colour per scale of the bank.
 #'
 #' @examples
-#' bank <- example_item_bank("depression_update")
-#' colours <- highlight_scales(bank, scales = c("PROMIS", "MDRS-22", "GMDS"))
+#' bank <- example_item_bank("depression")
+#' colours <- highlight_scales(bank, scales = c("PHQ-9", "BDI"))
 #' plot_coverage_radial(bank, colours = colours)
 #' @export
 highlight_scales <- function(bank, scales) {

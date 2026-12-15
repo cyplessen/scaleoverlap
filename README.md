@@ -9,9 +9,8 @@ the scales overlap, and draws the result.
 
 It works for any construct. Depression scales are the worked example, following
 the content analysis of Fried (2017). A second example compares scales of
-wellbeing, happiness, meaning, psychological richness and openness, a third
-nine scales used in research on traditional masculinity ideology
-(`example_item_bank("masculinity")`).
+wellbeing, happiness, meaning, psychological richness and openness
+(`example_item_bank("wellbeing")`).
 
 ## Install
 
@@ -84,10 +83,10 @@ colour. When a figure makes a point about a few scales, highlight them and
 draw the others in grey:
 
 ```r
-update <- example_item_bank("depression_update")  # eighteen scales
+depression <- example_item_bank("depression")  # eight scales
 
-new_scales <- highlight_scales(update, scales = c("PROMIS", "MDRS-22", "GMDS"))
-plot_coverage_radial(update, colours = new_scales)
+two_scales <- highlight_scales(depression, scales = c("PHQ-9", "BDI"))
+plot_coverage_radial(depression, colours = two_scales)
 ```
 
 ### How much two scales share
