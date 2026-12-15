@@ -13,7 +13,8 @@ plot_coverage_radial(
   subtitle = NULL,
   caption = NULL,
   text_size = 2.7,
-  show_mean_overlap = TRUE
+  show_mean_overlap = TRUE,
+  colour_scale_names = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,13 @@ from the data, \code{""} leaves the element out.}
 
 \item{show_mean_overlap}{If \code{TRUE}, the mean Jaccard index is printed in
 the centre of the figure.}
+
+\item{colour_scale_names}{If \code{TRUE}, the name of each scale is written in
+the colour of the points on its ring (with \code{colour_by = "construct"}, in
+the colour of its construct). This helps in a figure with many rings,
+where a name is hard to follow to its ring by position alone. The
+default \code{FALSE} writes all names in black, which is easier to read: some
+colours of the palette are light on white.}
 }
 \value{
 A ggplot object. It is drawn for a square format; save it with
@@ -60,4 +68,7 @@ plot_coverage_radial(bank)
 
 wellbeing <- example_item_bank("wellbeing")
 plot_coverage_radial(wellbeing, colour_by = "construct")
+
+# Scale names in the colour of their ring
+plot_coverage_radial(bank, colour_scale_names = TRUE)
 }

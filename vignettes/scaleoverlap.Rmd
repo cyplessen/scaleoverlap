@@ -57,6 +57,9 @@ a spoke. Domains run clockwise from the most to the least widely covered.
 plot_coverage_radial(depression)
 ```
 
+With many scales, `colour_scale_names = TRUE` writes the name of each scale in
+the colour of its ring.
+
 `plot_coverage_matrix()` shows the same as a grid, which is easier to read
 exactly.
 

@@ -1,3 +1,11 @@
+# scaleoverlap (development version)
+
+* `plot_coverage_radial()` has a new argument `colour_scale_names`. With
+  `TRUE`, the name of each scale is written in the colour of the points on
+  its ring, which helps to tell the rings apart in a figure with many
+  scales. The default is `FALSE`: names stay black and existing figures do
+  not change.
+
 # scaleoverlap 0.1.0
 
 First release.

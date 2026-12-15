@@ -171,6 +171,128 @@ test_that("highlight_scales() gives hues to the chosen scales and grey to the re
   )
 })
 
+test_that("find_scale_colours() gives each scale the colour of its group", {
+  # Coloured by scale: every scale is its own group.
+  by_scale <- add_colour_group(coverage_table(make_toy_bank()), colour_by = "scale")
+  expect_equal(
+    find_scale_colours(by_scale, group_colours = c(A = "red", B = "black", C = "blue")),
+    c(A = "red", B = "black", C = "blue")
+  )
+
+  # Coloured by construct: two scales of one construct share its colour.
+  by_construct <- data.frame(
+    scale = factor(c("A", "B", "B", "C")),
+    colour_group = factor(c("Mood", "Mood", "Mood", "Sleep"))
+  )
+  expect_equal(
+    find_scale_colours(by_construct, group_colours = c(Mood = "red", Sleep = "blue")),
+    c(A = "red", B = "red", C = "blue")
+  )
+})
+
+test_that("scale names are black unless colour is asked for", {
+  bank <- make_toy_bank()
+
+  # Layer 5 is the layer of the scale names (after spokes, rings, points and
+  # domain labels).
+  default_names <- ggplot2::ggplot_build(plot_coverage_radial(bank))$data[[5]]
+  expect_equal(default_names$label, c("A", "B", "C"))
+  expect_true(all(default_names$colour == ink_primary))
+
+  # A `colours` vector alone does not colour the names: figures drawn with an
+  # earlier version of the package must not change.
+  own_colours <- c(A = "red", B = "black", C = "blue")
+  names_with_own_colours <- ggplot2::ggplot_build(
+    plot_coverage_radial(bank, colours = own_colours)
+  )$data[[5]]
+  expect_true(all(names_with_own_colours$colour == ink_primary))
+})
+
+test_that("colour_scale_names writes each name in the colour of its scale", {
+  bank <- make_toy_bank()
+
+  palette_names <- ggplot2::ggplot_build(
+    plot_coverage_radial(bank, colour_scale_names = TRUE)
+  )$data[[5]]
+  expect_equal(palette_names$label, c("A", "B", "C"))
+  expect_equal(palette_names$colour, series_colours[1:3])
+
+  # The user's colours are matched by name, not by position.
+  own_colours <- c(C = "blue", A = "red", B = "black")
+  own_names <- ggplot2::ggplot_build(
+    plot_coverage_radial(bank, colours = own_colours, colour_scale_names = TRUE)
+  )$data[[5]]
+  expect_equal(own_names$label, c("A", "B", "C"))
+  expect_equal(own_names$colour, c("red", "black", "blue"))
+})
+
+# Checks the drawn figure: every scale name has the colour of the points on
+# its ring. A name is written at x = 0 and y = the radius of its ring.
+expect_names_match_rings <- function(figure) {
+  built <- ggplot2::ggplot_build(figure)
+  points <- built$data[[3]]
+  scale_names <- built$data[[5]]
+  distance_from_centre <- sqrt(points$x^2 + points$y^2)
+
+  for (row in seq_len(nrow(scale_names))) {
+    is_on_ring <- abs(distance_from_centre - scale_names$y[row]) < 1e-8
+    expect_true(any(is_on_ring))
+    expect_true(all(points$colour[is_on_ring] == scale_names$colour[row]))
+  }
+}
+
+test_that("coloured scale names match their rings, also in the awkward cases", {
+  depression <- example_item_bank("depression")
+  expect_names_match_rings(plot_coverage_radial(depression, colour_scale_names = TRUE))
+
+  # By construct: the three wellbeing scales share one colour, and so do
+  # their names.
+  wellbeing <- example_item_bank("wellbeing")
+  by_construct <- plot_coverage_radial(
+    wellbeing,
+    colour_by = "construct", colour_scale_names = TRUE
+  )
+  expect_names_match_rings(by_construct)
+  construct_names <- ggplot2::ggplot_build(by_construct)$data[[5]]
+  is_wellbeing_scale <- construct_names$label %in% c("WHO-5", "WEMWBS", "FS")
+  expect_equal(length(unique(construct_names$colour[is_wellbeing_scale])), 1)
+
+  # Highlighting: the names of the scales in the background turn grey too.
+  highlighted <- highlight_scales(depression, scales = c("PHQ-9", "BDI"))
+  highlight_figure <- plot_coverage_radial(
+    depression,
+    colours = highlighted, colour_scale_names = TRUE
+  )
+  expect_names_match_rings(highlight_figure)
+  highlight_names <- ggplot2::ggplot_build(highlight_figure)$data[[5]]
+  expect_equal(sum(highlight_names$colour == background_series_colour), 6)
+
+  # A single scale.
+  toy_bank <- make_toy_bank()
+  one_scale <- toy_bank[toy_bank$scale == "A", ]
+  expect_names_match_rings(plot_coverage_radial(one_scale, colour_scale_names = TRUE))
+
+  # More scales than colours: points and names are all in the one colour.
+  expect_message(
+    wide_figure <- plot_coverage_radial(make_wide_bank(21), colour_scale_names = TRUE),
+    "one colour"
+  )
+  expect_names_match_rings(wide_figure)
+})
+
+test_that("colour_scale_names changes nothing but the colour of the names", {
+  bank <- example_item_bank("depression")
+  black <- ggplot2::ggplot_build(plot_coverage_radial(bank))$data
+  coloured <- ggplot2::ggplot_build(
+    plot_coverage_radial(bank, colour_scale_names = TRUE)
+  )$data
+
+  expect_false(identical(coloured[[5]]$colour, black[[5]]$colour))
+  # With the black put back, every layer must be as before.
+  coloured[[5]]$colour <- black[[5]]$colour
+  expect_equal(coloured, black)
+})
+
 test_that("a single scale can be drawn as a coverage plot", {
   bank <- make_toy_bank()
   one_scale <- bank[bank$scale == "A", ]

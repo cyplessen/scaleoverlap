@@ -5,7 +5,8 @@
 # ---- colours -----------------------------------------------------------------
 
 # Ink and chrome. Text is never drawn in a series colour: several of the series
-# colours are too light to read as text on white.
+# colours are too light to read as text on white. The one exception is asked
+# for by the user: plot_coverage_radial(colour_scale_names = TRUE).
 ink_primary <- "#191919"
 ink_secondary <- "#666666"
 gridline_colour <- "#e7e7e7"
@@ -178,6 +179,31 @@ add_colour_group <- function(coverage, colour_by) {
     coverage$colour_group <- coverage$scale
   }
   coverage
+}
+
+
+#' Find the colour of the points of each scale
+#'
+#' Needed to write the name of a scale in the colour of its points. All points
+#' of a scale have one colour, because a scale is one colour group (itself, or
+#' its construct).
+#'
+#' @param coverage A coverage table with the column `colour_group`, as
+#'   returned by `add_colour_group()`.
+#' @param group_colours Named character vector with one colour per colour
+#'   group, as returned by `assign_group_colours()`.
+#' @return A character vector of colours, named with the scale names.
+#' @noRd
+find_scale_colours <- function(coverage, group_colours) {
+  # Every row of a scale carries the same colour group, so the first row of
+  # each scale says which group the scale belongs to.
+  is_first_row_of_scale <- !duplicated(coverage$scale)
+  scales <- as.character(coverage$scale[is_first_row_of_scale])
+  groups <- as.character(coverage$colour_group[is_first_row_of_scale])
+
+  scale_colours <- unname(group_colours[groups])
+  names(scale_colours) <- scales
+  scale_colours
 }
 
 

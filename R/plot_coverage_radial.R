@@ -112,6 +112,12 @@ spoke_angles <- function(domains, half_angle) {
 #'   [ggplot2::geom_text()].
 #' @param show_mean_overlap If `TRUE`, the mean Jaccard index is printed in
 #'   the centre of the figure.
+#' @param colour_scale_names If `TRUE`, the name of each scale is written in
+#'   the colour of the points on its ring (with `colour_by = "construct"`, in
+#'   the colour of its construct). This helps in a figure with many rings,
+#'   where a name is hard to follow to its ring by position alone. The
+#'   default `FALSE` writes all names in black, which is easier to read: some
+#'   colours of the palette are light on white.
 #'
 #' @return A ggplot object. It is drawn for a square format; save it with
 #'   equal width and height, for example
@@ -123,6 +129,9 @@ spoke_angles <- function(domains, half_angle) {
 #'
 #' wellbeing <- example_item_bank("wellbeing")
 #' plot_coverage_radial(wellbeing, colour_by = "construct")
+#'
+#' # Scale names in the colour of their ring
+#' plot_coverage_radial(bank, colour_scale_names = TRUE)
 #' @export
 plot_coverage_radial <- function(bank,
                                  colour_by = c("scale", "construct"),
@@ -132,7 +141,8 @@ plot_coverage_radial <- function(bank,
                                  subtitle = NULL,
                                  caption = NULL,
                                  text_size = 2.7,
-                                 show_mean_overlap = TRUE) {
+                                 show_mean_overlap = TRUE,
+                                 colour_scale_names = FALSE) {
   colour_by <- match.arg(colour_by)
   domain_order <- match.arg(domain_order)
   bank <- prepare_bank(bank)
@@ -196,6 +206,18 @@ plot_coverage_radial <- function(bank,
   # ---- scale labels: in the wedge, one on each ring ----
   scale_labels <- data.frame(label = scales, x = 0, y = unname(radii))
 
+  # Fork: the names could always be written in the colour of their ring. They
+  # are not, because ink is easier to read (some series colours are light on
+  # white) and existing figures must not change. With many rings, though, a
+  # name is hard to follow to its ring by position alone, so the user can ask
+  # for colour.
+  if (colour_scale_names) {
+    scale_colours <- find_scale_colours(coverage, group_colours)
+    scale_labels$colour <- unname(scale_colours[scales])
+  } else {
+    scale_labels$colour <- ink_primary
+  }
+
   # ---- limits: room for every domain label where it actually ends ----
   # Fork: the simpler rule, the longest label on all four sides, left an empty
   # band above the circle whenever the long labels sat at the bottom.
@@ -251,7 +273,9 @@ plot_coverage_radial <- function(bank,
     ggplot2::geom_text(
       data = scale_labels,
       mapping = ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
-      size = text_size, colour = ink_primary, fontface = "bold"
+      # The colours are set outside aes(), one per name: they are final
+      # colours and must stay out of the colour scale of the points.
+      size = text_size, colour = scale_labels$colour, fontface = "bold"
     ) +
     ggplot2::scale_shape_manual(
       values = coverage_shapes, labels = coverage_labels, drop = FALSE
