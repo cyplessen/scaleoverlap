@@ -57,7 +57,15 @@
 <li>The only instrument wording in the repository is in labels of the TMS-28, which is CC BY 4.0. All other banks hold short content labels.</li>
 </ul></div>
 <div class="section level2">
-<h2 id="before-cran-open-yves-decides">Before CRAN (open, Yves decides)<a class="anchor" aria-label="anchor" href="#before-cran-open-yves-decides"></a></h2>
+<h2 id="distribution-r-universe-since-2026-12-15">Distribution: R-universe (since 2026-12-15)<a class="anchor" aria-label="anchor" href="#distribution-r-universe-since-2026-12-15"></a></h2>
+<ul><li>Yves decided on 2026-12-15 not to submit to CRAN for now, because he does not want the maintenance deadlines that come with it. The package is published on R-universe instead: <a href="https://cyplessen.r-universe.dev/scaleoverlap" class="external-link uri">https://cyplessen.r-universe.dev/scaleoverlap</a>.</li>
+<li>The registry is the repository <code>cyplessen/cyplessen.r-universe.dev</code> (<code>packages.json</code>). It lists this repository without a branch, so R-universe builds the default branch about once an hour. What is on main is what users install: keep main in a state that passes <code>R CMD check</code>.</li>
+<li>R-universe holds only the latest build. A fixed version is installed from a tag (<code>pak::pak("cyplessen/scaleoverlap@v0.1.0")</code>), which is what the papers repository does.</li>
+<li>
+<code>cran-comments.md</code> and the list below stay for a later CRAN submission.</li>
+</ul></div>
+<div class="section level2">
+<h2 id="before-cran-on-hold-since-2026-12-15-yves-decides">Before CRAN (on hold since 2026-12-15, Yves decides)<a class="anchor" aria-label="anchor" href="#before-cran-on-hold-since-2026-12-15-yves-decides"></a></h2>
 <ol style="list-style-type: decimal"><li>Maintainer email: CRAN needs an address that receives mail. The GitHub no-reply address in DESCRIPTION will be rejected.</li>
 <li>Licences of the instruments behind the example banks (content labels only, but check the commercial ones: BDI, HADS, BASIS-24, CMNI).</li>
 <li>The repo must be public, otherwise the URLs in DESCRIPTION are 404.</li>

@@ -61,14 +61,21 @@
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
+<p>scaleoverlap is published on <a href="https://cyplessen.r-universe.dev/scaleoverlap" class="external-link">R-universe</a>. The second repository in the call is CRAN, which holds the packages scaleoverlap depends on.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="st">"scaleoverlap"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://cyplessen.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>R-universe always holds the latest version. To install one fixed release, for example to reproduce a paper, install its tag from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"cyplessen/scaleoverlap"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"cyplessen/scaleoverlap@v0.1.0"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="the-idea-in-five-lines">The idea in five lines<a class="anchor" aria-label="anchor" href="#the-idea-in-five-lines"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cyplessen/scaleoverlap" class="external-link">scaleoverlap</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">depression</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"depression"</span><span class="op">)</span></span>
@@ -81,7 +88,7 @@
 <h2 id="your-own-scales">Your own scales<a class="anchor" aria-label="anchor" href="#your-own-scales"></a>
 </h2>
 <p>An item bank is a table with one row per item and three required columns: the item, the scale it belongs to and the content domain it measures.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">my_coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"my_coding.csv"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bank</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as_item_bank.html">as_item_bank</a></span><span class="op">(</span></span>
@@ -116,7 +123,7 @@
 <img src="reference/figures/depression_matrix.png" alt="Coverage matrix of eight depression scales"><div class="figcaption">Coverage matrix of eight depression scales</div>
 </div>
 <p>The palette has twenty colours, so up to twenty scales get a colour each. The first eight are the most distinct; the more scales a figure has, the closer some of its colours are, and the labels of the rings and columns say which scale is which. With more than twenty scales all points are drawn in one colour. When a figure makes a point about a few scales, highlight them and draw the others in grey:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">depression</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"depression"</span><span class="op">)</span>  <span class="co"># eight scales</span></span>
 <span></span>
 <span><span class="va">two_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">depression</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ-9"</span>, <span class="st">"BDI"</span><span class="op">)</span><span class="op">)</span></span>
@@ -139,7 +146,7 @@
 <h2 id="scales-of-different-constructs">Scales of different constructs<a class="anchor" aria-label="anchor" href="#scales-of-different-constructs"></a>
 </h2>
 <p>When a bank has a <code>construct</code> column, the coverage plots can be coloured by construct, and <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code> marks pairs of scales that target the same construct. Scales of the same construct should share more content than scales of different constructs. Whether they do is an empirical question.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wellbeing</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"wellbeing"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">wellbeing</span>, colour_by <span class="op">=</span> <span class="st">"construct"</span><span class="op">)</span></span>

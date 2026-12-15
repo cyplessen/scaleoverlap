@@ -43,7 +43,24 @@ instrument wording.
 - The only instrument wording in the repository is in labels of the
   TMS-28, which is CC BY 4.0. All other banks hold short content labels.
 
-## Before CRAN (open, Yves decides)
+## Distribution: R-universe (since 2026-12-15)
+
+- Yves decided on 2026-12-15 not to submit to CRAN for now, because he
+  does not want the maintenance deadlines that come with it. The package
+  is published on R-universe instead:
+  <https://cyplessen.r-universe.dev/scaleoverlap>.
+- The registry is the repository `cyplessen/cyplessen.r-universe.dev`
+  (`packages.json`). It lists this repository without a branch, so
+  R-universe builds the default branch about once an hour. What is on
+  main is what users install: keep main in a state that passes
+  `R CMD check`.
+- R-universe holds only the latest build. A fixed version is installed
+  from a tag (`pak::pak("cyplessen/scaleoverlap@v0.1.0")`), which is
+  what the papers repository does.
+- `cran-comments.md` and the list below stay for a later CRAN
+  submission.
+
+## Before CRAN (on hold since 2026-12-15, Yves decides)
 
 1.  Maintainer email: CRAN needs an address that receives mail. The
     GitHub no-reply address in DESCRIPTION will be rejected.
