@@ -125,7 +125,10 @@ without).
   the toy bank.
 - Figures: never bar charts. Our World in Data style: direct labels,
   hairline gridlines, title / subtitle / caption hierarchy. Text is
-  never drawn in a series colour.
+  never drawn in a series colour. One exception, off by default (Yves
+  agreed 2026-12-15): `plot_coverage_radial(colour_scale_names = TRUE)`
+  writes each scale name in the colour of its ring, because with many
+  rings the names are hard to match to their rings by position.
 - The palette in `R/plot_helpers.R` has twenty colours in a fixed order
   and is never recycled; past twenty groups colour is switched off. The
   first eight are the original ones and must not change. Yves decided

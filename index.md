@@ -119,6 +119,15 @@ two_scales <- highlight_scales(depression, scales = c("PHQ-9", "BDI"))
 plot_coverage_radial(depression, colours = two_scales)
 ```
 
+In a radial plot with many rings, a name is hard to follow to its ring.
+`colour_scale_names = TRUE` writes the name of each scale in the colour
+of its ring. The default keeps the names black, which is easier to read:
+
+``` r
+
+plot_coverage_radial(depression, colour_scale_names = TRUE)
+```
+
 ### How much two scales share
 
 The overlap of two scales is the Jaccard index: the number of domains

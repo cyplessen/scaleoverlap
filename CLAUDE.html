@@ -96,7 +96,7 @@
 <li>snake_case everywhere. Functions are verbs.</li>
 <li>Comments say why, not what. Every analytic fork is marked with “Fork:” and names the alternative.</li>
 <li>One function, one job; no hidden globals. Every function testable on the toy bank.</li>
-<li>Figures: never bar charts. Our World in Data style: direct labels, hairline gridlines, title / subtitle / caption hierarchy. Text is never drawn in a series colour.</li>
+<li>Figures: never bar charts. Our World in Data style: direct labels, hairline gridlines, title / subtitle / caption hierarchy. Text is never drawn in a series colour. One exception, off by default (Yves agreed 2026-12-15): <code>plot_coverage_radial(colour_scale_names = TRUE)</code> writes each scale name in the colour of its ring, because with many rings the names are hard to match to their rings by position.</li>
 <li>The palette in <code>R/plot_helpers.R</code> has twenty colours in a fixed order and is never recycled; past twenty groups colour is switched off. The first eight are the original ones and must not change. Yves decided this on 2026-12-02 (nine masculinity scales in one colour looked bad), reversing his decision of the day before against a longer palette. The twelve added colours lean towards purple and magenta, because that is where room was left; several other weightings of the search gave the same. Some pairs among twenty are close, so labels carry identity and <code><a href="reference/highlight_scales.html">highlight_scales()</a></code> stays the tool for a figure about a few scales.</li>
 <li>No renv, no targets.</li>
 <li>No new dependency without asking Yves first.</li>

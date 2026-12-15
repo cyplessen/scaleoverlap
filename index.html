@@ -128,6 +128,9 @@
 <span></span>
 <span><span class="va">two_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">depression</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ-9"</span>, <span class="st">"BDI"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">depression</span>, colours <span class="op">=</span> <span class="va">two_scales</span><span class="op">)</span></span></code></pre></div>
+<p>In a radial plot with many rings, a name is hard to follow to its ring. <code>colour_scale_names = TRUE</code> writes the name of each scale in the colour of its ring. The default keeps the names black, which is easier to read:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">depression</span>, colour_scale_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="how-much-two-scales-share">How much two scales share<a class="anchor" aria-label="anchor" href="#how-much-two-scales-share"></a>
@@ -146,7 +149,7 @@
 <h2 id="scales-of-different-constructs">Scales of different constructs<a class="anchor" aria-label="anchor" href="#scales-of-different-constructs"></a>
 </h2>
 <p>When a bank has a <code>construct</code> column, the coverage plots can be coloured by construct, and <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code> marks pairs of scales that target the same construct. Scales of the same construct should share more content than scales of different constructs. Whether they do is an empirical question.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wellbeing</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"wellbeing"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">wellbeing</span>, colour_by <span class="op">=</span> <span class="st">"construct"</span><span class="op">)</span></span>

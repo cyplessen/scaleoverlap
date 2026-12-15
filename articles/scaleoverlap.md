@@ -77,6 +77,9 @@ plot_coverage_radial(depression)
 
 ![](scaleoverlap_files/figure-html/radial-1.png)
 
+With many scales, `colour_scale_names = TRUE` writes the name of each
+scale in the colour of its ring.
+
 [`plot_coverage_matrix()`](https://cyplessen.github.io/scaleoverlap/reference/plot_coverage_matrix.md)
 shows the same as a grid, which is easier to read exactly.
 
