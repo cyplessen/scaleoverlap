@@ -1,4 +1,4 @@
-# scaleoverlap
+# scaleoverlap <a href="https://cyplessen.github.io/scaleoverlap/"><img src="man/figures/logo.png" align="right" height="140" alt="scaleoverlap website" /></a>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25098522.svg)](https://doi.org/10.5281/zenodo.25098522)
 
