@@ -7,6 +7,8 @@
   scale is written in the colour of the points on its ring, which helps
   to tell the rings apart in a figure with many scales. The default is
   `FALSE`: names stay black and existing figures do not change.
+- The package has a logo: the radial coverage figure in small. It is
+  shown in the README, on the website and on R-universe.
 
 ## scaleoverlap 0.1.0
 

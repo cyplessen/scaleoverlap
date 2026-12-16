@@ -74,8 +74,9 @@ instrument wording.
 The first version was written in a cloud session without R. On
 2026-12-01 it was run for the first time on Yves’s Mac (R 4.4.2):
 
-Documentation generated (`roxygen2::roxygenise()`; NAMESPACE and `man/`
-now come from roxygen2 8.0.0)
+Documentation generated
+([`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html);
+NAMESPACE and `man/` now come from roxygen2 8.0.0)
 
 Tests run and passing: 270 expectations, 0 failures (2026-12-03)
 
@@ -94,7 +95,8 @@ opened and clicked through (both examples, an upload, unticking scales,
 every download as PNG, PDF and CSV)
 
 devtools, usethis, rcmdcheck and pandoc are not installed on this Mac.
-Use `roxygen2::roxygenise()`,
+Use
+[`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html),
 [`testthat::test_local()`](https://testthat.r-lib.org/reference/test_package.html)
 and `R CMD build` / `R CMD check` directly, or install devtools.
 
@@ -169,6 +171,17 @@ without).
   push; commits generated files to main and logs to the branch
   `ci-output`.
 - `dev/render_figures.R`: draws all README figures into `man/figures/`.
+- `dev/make_logo.R`: draws the logo (hex sticker) into
+  `man/figures/logo.png`. Yves chose the design on 2026-12-16: the
+  radial figure in small, on white. Run it by hand; the check workflow
+  does not run it, because the name is set in the font Inter, which the
+  GitHub runner does not have. R-universe and pkgdown find the logo at
+  that path by themselves. The built package does not contain it
+  (`man/figures` is in `.Rbuildignore`), so the help pages do not show
+  it.
+- `pkgdown/favicon/`: the logo in the sizes browsers ask for. Made from
+  `logo.png`; after a change of the logo make them again with
+  `pkgdown::build_favicons(overwrite = TRUE)`.
 - `CITATION.cff`, `.zenodo.json`: citation metadata for GitHub and
   Zenodo.
 - `cran-comments.md`, `NEWS.md`: for the CRAN submission.
