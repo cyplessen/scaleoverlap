@@ -30,6 +30,7 @@ Imports:
     utils
 Suggests:
     knitr,
+    reticulate (>= 1.41.0),
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
