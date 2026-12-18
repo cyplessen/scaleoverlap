@@ -1,6 +1,6 @@
 Package: scaleoverlap
 Title: Visualise and Quantify Content Overlap Between Measurement Scales
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R:
     person("Constantin Yves", "Plessen", email = "34313394+cyplessen@users.noreply.github.com",
            role = c("aut", "cre", "cph"),
@@ -13,7 +13,12 @@ Description: Scales that claim to measure the same construct often ask about
     anything else that can be coded item by item. A 'shiny' app gives access
     to the same functions without writing code. The approach follows the
     content analysis of depression scales by Fried (2017)
-    <doi:10.1016/j.jad.2016.10.019>.
+    <doi:10.1016/j.jad.2016.10.019>. An optional check holds the coding
+    against the wording of the items: a sentence-embedding model, run on the
+    user's computer through 'reticulate', turns every item into a vector, and
+    the package tests whether items coded to the same domain are closer in
+    wording than items coded to different domains, following Wulff and Mata
+    (2025) <doi:10.1038/s41562-024-02089-y>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
