@@ -165,13 +165,21 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   columns after the metric (`mean_dice`, ...), never `mean_jaccard` for
   another metric. Dice is 2J / (1 + J): same order of pairs as Jaccard.
 - `R/multiverse.R`, `R/plot_specification_curve.R`: `multiverse_overlap()`
-  (codings as list granularity -> coder -> bank; scale sets; metrics;
-  `direct_only`; mean or median), `summarise_sensitivity()` (one choice at
-  a time), `summarise_pair_stability()` (ranks within one scale set) and
-  the specification curve (one metric per curve, because the metrics are on
-  different scales; drawn as one ggplot, the rows of choices placed below
-  the curve on the same y axis, so no package for combining plots is
-  needed). Built on the branch `dev` on 2026-12-18, not yet on main.
+  (codings as list granularity -> coder -> bank; metrics; `direct_only`;
+  mean or median) for ONE set of scales (`scales`). Yves decided on
+  2026-12-18 that the set of scales is the question (the estimand), not a
+  choice of the multiverse: another set is another call, and leaving out one
+  scale at a time is a separate check with `summarise_overlap()`.
+  `summarise_multiverse()` (per metric: main, median over specifications,
+  middle 90%, `main_percentile`; `by` keeps choices apart; no pooling of
+  values across metrics, which are on different scales),
+  `summarise_sensitivity()` (one choice at a time),
+  `summarise_pair_stability()` (ranks, pooled over metrics), the
+  specification curve of one metric (drawn as one ggplot, the rows of
+  choices placed below the curve on the same y axis, so no package for
+  combining plots is needed) and `plot_multiverse_summary()` (all metrics,
+  one panel each). Built on the branch `dev` on 2026-12-18, not yet on
+  main.
 - `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme, ordering.
 - `R/embedding_check.R`: `check_embedding()`, the check of the coding against
   the wording of the items. Plain R: it takes a matrix of embeddings.
@@ -203,9 +211,10 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   for good and their coding still changes. They live in the papers
   repository and come back in a later release once a paper is out.
 - `vignettes/multiverse.Rmd`: "Check how much the overlap depends on your
-  choices" (metrics, one choice at a time, several codings, specification
-  curve, stable pairs), on the depression example bank with a made-up
-  second coder and theme level.
+  choices" (metrics, one choice at a time, several codings, one number for
+  the multiverse, specification curve, another set of scales as another
+  multiverse, leave one scale out, stable pairs), on the depression example
+  bank with a made-up second coder and theme level.
 - `vignettes/`: "Get started" (`scaleoverlap.Rmd`), "Check the coding
   against the wording" (`embedding-check.Rmd`), "Run the language model from
   R" (`language-model.Rmd`: what the model is, how reticulate runs it, what
