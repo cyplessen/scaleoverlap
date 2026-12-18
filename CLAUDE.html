@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,9 +17,16 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="articles/scaleoverlap.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/gallery.html">Gallery</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Check the coding against the wording</h6></li>
+    <li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="articles/language-model.html">Run the language model from R</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Examples</h6></li>
+    <li><a class="dropdown-item" href="articles/gallery.html">Gallery</a></li>
     <li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -128,13 +135,17 @@
 <li>
 <code>inst/extdata/*.csv</code>: the example item banks, also the input format examples. Three banks: depression, depression_llm, wellbeing. The banks of the two papers in preparation (depression update, masculinity) were taken out on 2026-12-14 before the CRAN submission, because CRAN archives every version for good and their coding still changes. They live in the papers repository and come back in a later release once a paper is out.</li>
 <li>
-<code>vignettes/</code>: “Get started” (<code>scaleoverlap.Rmd</code>), “Check the coding against the wording” (<code>embedding-check.Rmd</code>) and “The example item banks” (<code>example-banks.Rmd</code>, what each bank holds and how it was coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11). The embedding article runs on made-up vectors, because the example banks hold no wording and the check must build without Python; its workflow diagram is drawn with ggplot2 inside the article, so it needs no picture file.</li>
+<code>vignettes/</code>: “Get started” (<code>scaleoverlap.Rmd</code>), “Check the coding against the wording” (<code>embedding-check.Rmd</code>), “Run the language model from R” (<code>language-model.Rmd</code>: what the model is, how reticulate runs it, what the first call downloads, setup and troubleshooting; all code eval = FALSE) and “The example item banks” (<code>example-banks.Rmd</code>, what each bank holds and how it was coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11). The embedding article runs on made-up vectors, because the example banks hold no wording and the check must build without Python; its workflow diagram is drawn with ggplot2 inside the article, so it needs no picture file. Its section 6 says which of the two figures fits which bank (labels against content needs labels that differ).</li>
+<li>
+<code>vignettes/articles/gallery.Rmd</code>: a website-only article (in <code>.Rbuildignore</code>, linked as “Gallery” in the navigation bar) with several examples of every figure. Its figures of the embedding check read the stored vectors in <code>dev/example_embeddings/</code>, by a path relative to the article (pkgdown knits in the article’s folder). Yves asked on 2026-12-18 for the home page to give a complete overview and for several examples of each plot.</li>
+<li>
+<code>dev/make_example_embeddings.R</code>: embeds the items and labels of the three example banks with <code><a href="reference/embed_items.html">embed_items()</a></code> and <code><a href="reference/embed_labels.html">embed_labels()</a></code> (all-mpnet-base-v2) into <code>dev/example_embeddings/all-mpnet-base-v2.rds</code>. Run it by hand when the example banks change; it needs Python, which the workflows do not have. The banks hold content labels written by the coder, so these vectors show what the figures look like and are no test of the coding; every page that uses them says so.</li>
 <li>
 <code>_pkgdown.yml</code>, <code>.github/workflows/pkgdown.yaml</code>: the website, published to the branch gh-pages. GitHub Pages must be switched on (source: gh-pages) once the repo is public.</li>
 <li>
 <code>.github/workflows/check.yaml</code>: document + figures + R CMD check on push; commits generated files to main and logs to the branch <code>ci-output</code>.</li>
 <li>
-<code>dev/render_figures.R</code>: draws all README figures into <code>man/figures/</code>.</li>
+<code>dev/render_figures.R</code>: draws all README figures into <code>man/figures/</code>, among them the workflow diagram of the whole package (<code>workflow.png</code>, at the top of the README) and the two figures of the embedding check from the stored example vectors.</li>
 <li>
 <code>dev/make_logo.R</code>: draws the logo (hex sticker) into <code>man/figures/logo.png</code>. Yves chose the design on 2026-12-16: the radial figure in small, on white. Run it by hand; the check workflow does not run it, because the name is set in the font Inter, which the GitHub runner does not have. R-universe and pkgdown find the logo at that path by themselves. The built package does not contain it (<code>man/figures</code> is in <code>.Rbuildignore</code>), so the help pages do not show it.</li>
 <li>

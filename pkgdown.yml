@@ -4,8 +4,10 @@ pkgdown_sha: ~
 articles:
   embedding-check: embedding-check.html
   example-banks: example-banks.html
+  articles/gallery: gallery.html
+  language-model: language-model.html
   scaleoverlap: scaleoverlap.html
-last_built: 2026-12-18T13:23Z
+last_built: 2026-12-18T13:57Z
 urls:
   reference: https://cyplessen.github.io/scaleoverlap/reference
   article: https://cyplessen.github.io/scaleoverlap/articles

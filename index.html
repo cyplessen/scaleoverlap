@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,10 +38,17 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/scaleoverlap.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/gallery.html">Gallery</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Check the coding against the wording</h6></li>
+    <li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="articles/language-model.html">Run the language model from R</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Examples</h6></li>
+    <li><a class="dropdown-item" href="articles/gallery.html">Gallery</a></li>
     <li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
   </ul>
 </li>
@@ -66,8 +73,70 @@
 </h1>
 </div>
 <p><a href="https://doi.org/10.5281/zenodo.25098522" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25098522.svg" alt="DOI"></a></p>
-<p>Scales that claim to measure the same construct often ask about different things. <code>scaleoverlap</code> takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap, and draws the result.</p>
-<p>It works for any construct. Depression scales are the worked example, following the content analysis of Fried (2017). A second example compares scales of wellbeing, happiness, meaning, psychological richness and openness (<code>example_item_bank("wellbeing")</code>).</p>
+<p>Scales that claim to measure the same construct often ask about different things. <code>scaleoverlap</code> takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap, and draws the result. A language model, run on your own computer, then checks the coding against the wording of the items and the names of the scales against their content.</p>
+<p>It works for any construct. Depression scales are the worked example, following the content analysis of Fried (2017). A second example compares scales of wellbeing, happiness, meaning, psychological richness and openness.</p>
+<div class="section level2">
+<h2 id="what-it-does">What it does<a class="anchor" aria-label="anchor" href="#what-it-does"></a>
+</h2>
+<div class="float">
+<img src="reference/figures/workflow.png" alt="The workflow of scaleoverlap: an item bank leads to overlap statistics and their figures in plain R, and, optionally, through a language model that embeds the wording, to a check of the coding against the wording and a comparison of labels with content."><div class="figcaption">The workflow of scaleoverlap: an item bank leads to overlap statistics and their figures in plain R, and, optionally, through a language model that embeds the wording, to a check of the coding against the wording and a comparison of labels with content.</div>
+</div>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="30%">
+<col width="19%">
+</colgroup>
+<thead><tr>
+<th>You want to know</th>
+<th>Functions</th>
+<th>Needs</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="#which-scale-covers-which-content">Which scale covers which content</a></td>
+<td>
+<code><a href="reference/plot_coverage_radial.html">plot_coverage_radial()</a></code>, <code><a href="reference/plot_coverage_matrix.html">plot_coverage_matrix()</a></code>, <code><a href="reference/coverage_table.html">coverage_table()</a></code>
+</td>
+<td>the coding</td>
+</tr>
+<tr>
+<td><a href="#how-much-two-scales-share">How much two scales share</a></td>
+<td>
+<code><a href="reference/jaccard_pairs.html">jaccard_pairs()</a></code>, <code><a href="reference/plot_jaccard_heatmap.html">plot_jaccard_heatmap()</a></code>, <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code>, <code><a href="reference/summarise_overlap.html">summarise_overlap()</a></code>
+</td>
+<td>the coding</td>
+</tr>
+<tr>
+<td><a href="#scales-of-different-constructs">Whether scales of one construct share more than scales of different constructs</a></td>
+<td>
+<code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code>, <code><a href="reference/jaccard_pairs.html">jaccard_pairs()</a></code>
+</td>
+<td>the coding and a <code>construct</code> per scale</td>
+</tr>
+<tr>
+<td><a href="#check-the-coding-against-the-wording">Whether the coding follows the wording</a></td>
+<td>
+<code><a href="reference/embed_items.html">embed_items()</a></code>, <code><a href="reference/check_embedding.html">check_embedding()</a></code>, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>
+</td>
+<td>the coding and the wording</td>
+</tr>
+<tr>
+<td><a href="#do-the-names-match-the-content">Whether the names of scales match their content (jingle and jangle)</a></td>
+<td>
+<code><a href="reference/embed_labels.html">embed_labels()</a></code>, <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code>, <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code>
+</td>
+<td>the wording and scales with different labels</td>
+</tr>
+<tr>
+<td>All of the overlap without writing code</td>
+<td><code><a href="reference/run_overlap_app.html">run_overlap_app()</a></code></td>
+<td>the coding</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://cyplessen.github.io/scaleoverlap/articles/gallery.html">gallery</a> shows every figure drawn from the example banks, several of each, with the code that draws it.</p>
+</div>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -81,6 +150,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"cyplessen/scaleoverlap@v0.2.0"</span><span class="op">)</span></span></code></pre></div>
+<p>The check against the wording also needs the R package reticulate (<code>install.packages("reticulate")</code>); see <a href="#the-language-model-in-r">The language model in R</a> below.</p>
 </div>
 <div class="section level2">
 <h2 id="the-idea-in-five-lines">The idea in five lines<a class="anchor" aria-label="anchor" href="#the-idea-in-five-lines"></a>
@@ -112,18 +182,15 @@
 <li>
 <code>direct</code>: does the item measure the domain in its own right (<code>TRUE</code>), or is the domain only one part of a broader item (<code>FALSE</code>)? Filled points versus hollow points in the figures.</li>
 <li>
-<code>construct</code>: what the scale is meant to measure. Needed when the bank mixes scales of different constructs.</li>
+<code>construct</code>: what the scale is meant to measure. Needed when the bank mixes scales of different constructs, and for the comparison of labels with content.</li>
 <li>
-<code>item_text</code>: the wording, for your own reference.</li>
+<code>item_text</code>: the wording of the item. Needed for the check against the wording.</li>
 </ul>
 <p>An item that touches several domains is written with a separator, <code>"Early insomnia; Hypersomnia"</code>, or on several rows. If there is no <code>direct</code> column, items with one domain count as direct and items with several domains as indirect. <code><a href="reference/item_bank_template.html">item_bank_template()</a></code> returns a small table that shows all of this.</p>
 </div>
 <div class="section level2">
-<h2 id="figures">Figures<a class="anchor" aria-label="anchor" href="#figures"></a>
+<h2 id="which-scale-covers-which-content">Which scale covers which content<a class="anchor" aria-label="anchor" href="#which-scale-covers-which-content"></a>
 </h2>
-<div class="section level3">
-<h3 id="which-scale-covers-which-content">Which scale covers which content<a class="anchor" aria-label="anchor" href="#which-scale-covers-which-content"></a>
-</h3>
 <p><code><a href="reference/plot_coverage_radial.html">plot_coverage_radial()</a></code> draws each scale as a ring and each content domain as a spoke. Domains run clockwise from the most to the least widely covered.</p>
 <div class="float">
 <img src="reference/figures/depression_radial.png" alt="Radial coverage plot of eight depression scales"><div class="figcaption">Radial coverage plot of eight depression scales</div>
@@ -134,18 +201,14 @@
 </div>
 <p>The palette has twenty colours, so up to twenty scales get a colour each. The first eight are the most distinct; the more scales a figure has, the closer some of its colours are, and the labels of the rings and columns say which scale is which. With more than twenty scales all points are drawn in one colour. When a figure makes a point about a few scales, highlight them and draw the others in grey:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">depression</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"depression"</span><span class="op">)</span>  <span class="co"># eight scales</span></span>
-<span></span>
-<span><span class="va">two_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">depression</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ-9"</span>, <span class="st">"BDI"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">two_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/highlight_scales.html">highlight_scales</a></span><span class="op">(</span><span class="va">depression</span>, scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PHQ-9"</span>, <span class="st">"BDI"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">depression</span>, colours <span class="op">=</span> <span class="va">two_scales</span><span class="op">)</span></span></code></pre></div>
-<p>In a radial plot with many rings, a name is hard to follow to its ring. <code>colour_scale_names = TRUE</code> writes the name of each scale in the colour of its ring. The default keeps the names black, which is easier to read:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">depression</span>, colour_scale_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>In a radial plot with many rings, a name is hard to follow to its ring. <code>colour_scale_names = TRUE</code> writes the name of each scale in the colour of its ring. The default keeps the names black, which is easier to read.</p>
 </div>
-<div class="section level3">
-<h3 id="how-much-two-scales-share">How much two scales share<a class="anchor" aria-label="anchor" href="#how-much-two-scales-share"></a>
-</h3>
-<p>The overlap of two scales is the Jaccard index: the number of domains both cover, divided by the number of domains at least one of them covers.</p>
+<div class="section level2">
+<h2 id="how-much-two-scales-share">How much two scales share<a class="anchor" aria-label="anchor" href="#how-much-two-scales-share"></a>
+</h2>
+<p>The overlap of two scales is the Jaccard index: the number of domains both cover, divided by the number of domains at least one of them covers. <code><a href="reference/jaccard_pairs.html">jaccard_pairs()</a></code> gives it for every pair, <code><a href="reference/summarise_overlap.html">summarise_overlap()</a></code> the mean and the range, <code><a href="reference/summarise_scales.html">summarise_scales()</a></code> one row per scale.</p>
 <p><code><a href="reference/plot_jaccard_heatmap.html">plot_jaccard_heatmap()</a></code> shows every pair, <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code> shows how each scale relates to all the others.</p>
 <div class="float">
 <img src="reference/figures/depression_heatmap.png" alt="Jaccard heat map of eight depression scales"><div class="figcaption">Jaccard heat map of eight depression scales</div>
@@ -154,12 +217,11 @@
 <img src="reference/figures/depression_scale_overlap.png" alt="Overlap of each depression scale with the others"><div class="figcaption">Overlap of each depression scale with the others</div>
 </div>
 </div>
-</div>
 <div class="section level2">
 <h2 id="scales-of-different-constructs">Scales of different constructs<a class="anchor" aria-label="anchor" href="#scales-of-different-constructs"></a>
 </h2>
 <p>When a bank has a <code>construct</code> column, the coverage plots can be coloured by construct, and <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code> marks pairs of scales that target the same construct. Scales of the same construct should share more content than scales of different constructs. Whether they do is an empirical question.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wellbeing</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/example_item_bank.html">example_item_bank</a></span><span class="op">(</span><span class="st">"wellbeing"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/plot_coverage_radial.html">plot_coverage_radial</a></span><span class="op">(</span><span class="va">wellbeing</span>, colour_by <span class="op">=</span> <span class="st">"construct"</span><span class="op">)</span></span>
@@ -178,8 +240,8 @@
 <div class="section level2">
 <h2 id="check-the-coding-against-the-wording">Check the coding against the wording<a class="anchor" aria-label="anchor" href="#check-the-coding-against-the-wording"></a>
 </h2>
-<p>Content coding is a judgement. A sentence-embedding model reads the same items without knowing the coding and gives every item a vector; items with similar wording get similar vectors. If the coding follows what the items say, two items coded to the same domain should be closer in wording than two items coded to different domains. <code><a href="reference/check_embedding.html">check_embedding()</a></code> tests this for all pairs of items from different scales.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Every number above rests on a coding: someone decided which domain each item measures. That is a judgement. A sentence-embedding model reads the same items without knowing the coding and gives every item a vector; items with similar wording get similar vectors. If the coding follows what the items say, two items coded to the same domain should be closer in wording than two items coded to different domains. <code><a href="reference/check_embedding.html">check_embedding()</a></code> tests this for all pairs of items from different scales.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A bank whose item_text holds the wording of the items</span></span>
 <span><span class="va">bank</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_item_bank.html">read_item_bank</a></span><span class="op">(</span><span class="st">"my_items.csv"</span><span class="op">)</span></span>
 <span></span>
@@ -188,20 +250,56 @@
 <span></span>
 <span><span class="va">check</span><span class="op">$</span><span class="va">overview</span>     <span class="co"># AUC: 0.5 means the wording says nothing about the coding, 1 is full agreement</span></span>
 <span><span class="va">check</span><span class="op">$</span><span class="va">similarity</span>   <span class="co"># mean similarity of pairs of items in the same and in different domains</span></span>
+<span><span class="va">check</span><span class="op">$</span><span class="va">domains</span>      <span class="co"># how close in wording the items of each domain are</span></span>
 <span><span class="va">check</span><span class="op">$</span><span class="va">scale_pairs</span>  <span class="co"># similarity of wording of every pair of scales, next to their Jaccard index</span></span>
 <span></span>
 <span><span class="co"># Coded overlap against wording similarity, one point per pair of scales;</span></span>
 <span><span class="co"># the pairs on which the two disagree are named</span></span>
 <span><span class="fu"><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">scale_pairs</span><span class="op">)</span></span></code></pre></div>
-<p>The article <a href="https://cyplessen.github.io/scaleoverlap/articles/embedding-check.html">Check the coding against the wording</a> (<code><a href="articles/embedding-check.html">vignette("embedding-check")</a></code>) shows the workflow as a diagram and works through every step.</p>
-<p><code><a href="reference/embed_items.html">embed_items()</a></code> needs the R package reticulate, which sets up Python and downloads the model on first use. The wording stays on your computer. <code><a href="reference/check_embedding.html">check_embedding()</a></code> itself is plain R and takes embeddings made with any tool: a matrix with one row per item and the item ids as row names. The example banks hold short content labels and not the wording of the items, so they show how the functions are used but are no test of their coding.</p>
-<p>The same embeddings show whether scales with similar names ask similar things. <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code> compares, for every pair of scales, how similar their labels are (the <code>construct</code> column) and how similar their items are. <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code> draws both after Figure 4 of Wulff and Mata (2025): a pair with similar labels and dissimilar content is a candidate for a jingle, a pair with dissimilar labels and similar content a candidate for a jangle. This figure needs scales with different labels. Where all scales of a bank carry the same label, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> above is the figure to use.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="float">
+<img src="reference/figures/depression_overlap_wording.png" alt="Coded overlap against wording similarity for the 28 pairs of eight depression scales, with the pairs on which coding and wording disagree named beside the panel"><div class="figcaption">Coded overlap against wording similarity for the 28 pairs of eight depression scales, with the pairs on which coding and wording disagree named beside the panel</div>
+</div>
+<p>The figure above is drawn from the depression example bank with the model <code>all-mpnet-base-v2</code>. The example banks hold short content labels, not the wording of the instruments, so it shows what the check looks like and is no test of their coding. The article <a href="https://cyplessen.github.io/scaleoverlap/articles/embedding-check.html">Check the coding against the wording</a> (<code><a href="articles/embedding-check.html">vignette("embedding-check")</a></code>) works through every step and every column of the result.</p>
+</div>
+<div class="section level2">
+<h2 id="do-the-names-match-the-content">Do the names match the content?<a class="anchor" aria-label="anchor" href="#do-the-names-match-the-content"></a>
+</h2>
+<p>The same embeddings show whether scales with similar names ask similar things. <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code> compares, for every pair of scales, how similar their labels are (the <code>construct</code> column) and how similar their items are. <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code> draws both after Figure 4 of Wulff and Mata (2025): a pair with similar labels and dissimilar content is a candidate for a jingle (one name for different things), a pair with dissimilar labels and similar content a candidate for a jangle (different names for one thing). This needs no coding at all.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">label_embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/embed_labels.html">embed_labels</a></span><span class="op">(</span><span class="va">bank</span><span class="op">)</span></span>
 <span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/label_content_pairs.html">label_content_pairs</a></span><span class="op">(</span><span class="va">bank</span>, <span class="va">embeddings</span>, <span class="va">label_embeddings</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/flag_jingle_jangle.html">flag_jingle_jangle</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_label_against_content.html">plot_label_against_content</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="reference/figures/wellbeing_label_content.png" alt="Label similarity against content similarity for the 28 pairs of eight wellbeing scales, with jingle and jangle candidates named"><div class="figcaption">Label similarity against content similarity for the 28 pairs of eight wellbeing scales, with jingle and jangle candidates named</div>
+</div>
+<div class="section level3">
+<h3 id="which-of-the-two-figures">Which of the two figures?<a class="anchor" aria-label="anchor" href="#which-of-the-two-figures"></a>
+</h3>
+<p>The two figures answer different questions, and the bank decides which one fits.</p>
+<ul>
+<li>
+<strong>The scales carry different labels</strong> (happiness, meaning, life satisfaction; or grit, conscientiousness and self-control): both figures work. Labels against content asks whether the names fit the items; coded overlap against wording asks whether the coding fits the items.</li>
+<li>
+<strong>All scales carry the same label</strong> (eight scales that all measure “depression”): every pair of scales then has the same label similarity, exactly 1. There is no difference in the names to set against the difference in content, so no pair can be a jingle or a jangle, and <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code> stops with a message. Use <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>: it sets the content against the coding instead of the names, and every pair of scales has a Jaccard index of its own.</li>
+</ul>
+<p>The article on the check explains this in detail, and the gallery shows both figures for several banks, including what goes wrong with labels that name opposites.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="the-language-model-in-r">The language model in R<a class="anchor" aria-label="anchor" href="#the-language-model-in-r"></a>
+</h2>
+<p>The model is a sentence-embedding model from the Python library <a href="https://www.sbert.net" class="external-link">sentence-transformers</a>: a small relative of the large language models (LLMs) behind chat assistants. It does not write text or follow instructions; it only reads each item and returns a list of numbers (768 for the default model). You stay in R:</p>
+<ul>
+<li>
+<code><a href="reference/embed_items.html">embed_items()</a></code> and <code><a href="reference/embed_labels.html">embed_labels()</a></code> are the only functions that use Python. They call it through the R package reticulate, which installs Python, the library and the model by itself on the first call (a few minutes; later calls take seconds).</li>
+<li>The model runs on your computer. The wording of the items is not sent to any company or server, which matters for instruments under copyright. There is no account, no API key and nothing to pay.</li>
+<li>The default model, <code>all-mpnet-base-v2</code>, reads English; any other sentence-transformers model can be named, for example a multilingual one.</li>
+<li>
+<code><a href="reference/check_embedding.html">check_embedding()</a></code> and <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code> are plain R and take vectors made with any tool: a matrix with one row per item and the item ids as row names.</li>
+</ul>
+<p>The article <a href="https://cyplessen.github.io/scaleoverlap/articles/language-model.html">Run the language model from R</a> (<code><a href="articles/language-model.html">vignette("language-model")</a></code>) covers setup, what the first call downloads, how to choose a model, how to use a Python you already have, and what to do when it does not work.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -237,13 +335,25 @@
 <tr>
 <td>Draw</td>
 <td>
-<code><a href="reference/plot_coverage_radial.html">plot_coverage_radial()</a></code>, <code><a href="reference/plot_coverage_matrix.html">plot_coverage_matrix()</a></code>, <code><a href="reference/plot_jaccard_heatmap.html">plot_jaccard_heatmap()</a></code>, <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code>, <code><a href="reference/highlight_scales.html">highlight_scales()</a></code>
+<code><a href="reference/plot_coverage_radial.html">plot_coverage_radial()</a></code>, <code><a href="reference/plot_coverage_matrix.html">plot_coverage_matrix()</a></code>, <code><a href="reference/plot_jaccard_heatmap.html">plot_jaccard_heatmap()</a></code>, <code><a href="reference/plot_scale_overlap.html">plot_scale_overlap()</a></code>, <code><a href="reference/highlight_scales.html">highlight_scales()</a></code>, <code><a href="reference/suggest_matrix_height.html">suggest_matrix_height()</a></code>
+</td>
+</tr>
+<tr>
+<td>Embed (Python, optional)</td>
+<td>
+<code><a href="reference/embed_items.html">embed_items()</a></code>, <code><a href="reference/embed_labels.html">embed_labels()</a></code>
 </td>
 </tr>
 <tr>
 <td>Check the coding</td>
 <td>
-<code><a href="reference/embed_items.html">embed_items()</a></code>, <code><a href="reference/embed_labels.html">embed_labels()</a></code>, <code><a href="reference/check_embedding.html">check_embedding()</a></code>, <code><a href="reference/flag_coding_wording_disagreement.html">flag_coding_wording_disagreement()</a></code>, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>, <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code>, <code><a href="reference/flag_jingle_jangle.html">flag_jingle_jangle()</a></code>, <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code>, <code><a href="reference/find_tertile_cuts.html">find_tertile_cuts()</a></code>
+<code><a href="reference/check_embedding.html">check_embedding()</a></code>, <code><a href="reference/flag_coding_wording_disagreement.html">flag_coding_wording_disagreement()</a></code>, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>, <code><a href="reference/find_tertile_cuts.html">find_tertile_cuts()</a></code>
+</td>
+</tr>
+<tr>
+<td>Labels against content</td>
+<td>
+<code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code>, <code><a href="reference/flag_jingle_jangle.html">flag_jingle_jangle()</a></code>, <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code>
 </td>
 </tr>
 <tr>
@@ -252,6 +362,7 @@
 </tr>
 </tbody>
 </table>
+<p>The <a href="https://cyplessen.github.io/scaleoverlap/reference/">reference</a> documents each function with a runnable example.</p>
 </div>
 <div class="section level2">
 <h2 id="about-the-example-data">About the example data<a class="anchor" aria-label="anchor" href="#about-the-example-data"></a>
@@ -265,7 +376,7 @@
 <blockquote>
 <p>Plessen, C. Y. (2026). <em>scaleoverlap: Visualise and quantify content overlap between measurement scales</em> (Version 0.2.0) [R package]. <a href="https://doi.org/10.5281/zenodo.25098522" class="external-link uri">https://doi.org/10.5281/zenodo.25098522</a></p>
 </blockquote>
-<p><code>citation("scaleoverlap")</code> gives the same in R. The DOI above always points to the latest version; each version also has its own DOI on Zenodo (0.1.0: <a href="https://doi.org/10.5281/zenodo.25098523" class="external-link">10.5281/zenodo.25098523</a>).</p>
+<p><code>citation("scaleoverlap")</code> gives the same in R. The DOI above always points to the latest version; each version also has its own DOI on Zenodo (0.2.0: <a href="https://doi.org/10.5281/zenodo.25384315" class="external-link">10.5281/zenodo.25384315</a>; 0.1.0: <a href="https://doi.org/10.5281/zenodo.25098523" class="external-link">10.5281/zenodo.25098523</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,10 +35,17 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/scaleoverlap.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/embedding-check.html">Check the coding against the wording</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Check the coding against the wording</h6></li>
+    <li><a class="dropdown-item" href="../articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="../articles/language-model.html">Run the language model from R</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Examples</h6></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">Gallery</a></li>
     <li><a class="dropdown-item" href="../articles/example-banks.html">The example item banks</a></li>
   </ul>
 </li>
@@ -138,6 +145,9 @@ and keep them with <code><a href="https://rdrr.io/r/base/readRDS.html" class="ex
 <li>Vectors made with another tool work as well: a numeric matrix with
 one row per item and the item ids as row names.</li>
 </ul>
+<p>What the model is, how R runs it through Python, what the first call
+downloads and how to set it up:
+<code><a href="../articles/language-model.html">vignette("language-model")</a></code>.</p>
 <p>For this article the vectors are made up. Every item gets three
 parts: a direction that all items share (real items of one construct are
 all somewhat alike in wording), the direction of each domain it is coded
@@ -327,10 +337,130 @@ column <code>construct</code> of the bank),
 <span></span>
 <span><span class="fu"><a href="../reference/flag_jingle_jangle.html">flag_jingle_jangle</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plot_label_against_content.html">plot_label_against_content</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span></code></pre></div>
-<p>This figure needs scales with different labels. Where all scales of a
-bank carry the same label, as in the depression bank, where every scale
-measures depression, <code><a href="../reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> is the
-figure to use.</p>
+<p>This figure needs scales with different labels. The next section says
+why, and which figure to use instead.</p>
+</div>
+<div class="section level2">
+<h2 id="which-figure-for-which-bank">6. Which figure for which bank<a class="anchor" aria-label="anchor" href="#which-figure-for-which-bank"></a>
+</h2>
+<p>The check draws two figures. Both have one point or line per pair of
+scales, and both mark the pairs on which two measures disagree. But they
+answer different questions and need different banks.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th></th>
+<th><code><a href="../reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code></th>
+<th><code><a href="../reference/plot_label_against_content.html">plot_label_against_content()</a></code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Question</td>
+<td>Does the coding agree with the wording?</td>
+<td>Do the names of the scales match what their items ask?</td>
+</tr>
+<tr class="even">
+<td>Compares</td>
+<td>the Jaccard index of the coding with the similarity of the
+wording</td>
+<td>the similarity of the labels with the similarity of the wording</td>
+</tr>
+<tr class="odd">
+<td>Needs</td>
+<td>the coding and the wording</td>
+<td>the labels (<code>construct</code>) and the wording; no coding</td>
+</tr>
+<tr class="even">
+<td>Works for</td>
+<td>every bank with two or more scales</td>
+<td>banks whose scales carry different labels</td>
+</tr>
+<tr class="odd">
+<td>Marks</td>
+<td>pairs coded alike but worded differently, and pairs coded apart but
+worded alike</td>
+<td>jingle candidates (similar labels, dissimilar content) and jangle
+candidates (dissimilar labels, similar content)</td>
+</tr>
+</tbody>
+</table>
+<div class="section level3">
+<h3 id="labels-against-content-needs-labels-that-differ">Labels against content needs labels that differ<a class="anchor" aria-label="anchor" href="#labels-against-content-needs-labels-that-differ"></a>
+</h3>
+<p>A jingle is one name for different things, a jangle different names
+for one thing. To find either, the figure compares how similar the names
+of two scales are with how similar their items are. That only works when
+the names differ: a bank of happiness, life satisfaction, meaning and
+wellbeing scales, or of grit, conscientiousness and self-control scales,
+each with a construct of its own.</p>
+<p>In the depression bank every scale measures depression, so every
+scale carries the label “Depression”. Then every pair of scales has a
+label similarity of exactly 1:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">depression_labelled</span> <span class="op">&lt;-</span> <span class="va">bank</span></span>
+<span><span class="va">depression_labelled</span><span class="op">$</span><span class="va">construct</span> <span class="op">&lt;-</span> <span class="st">"Depression"</span></span>
+<span><span class="va">one_label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>Depression <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_dimensions</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">same_label_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/label_content_pairs.html">label_content_pairs</a></span><span class="op">(</span><span class="va">depression_labelled</span>, <span class="va">embeddings</span>, <span class="va">one_label</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">same_label_pairs</span><span class="op">$</span><span class="va">label_similarity</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  1 </span></span>
+<span><span class="co">#&gt; 28</span></span></code></pre></div>
+<p>The left axis of the figure would hold all 28 pairs in one point.
+There is no difference in the names to set against the difference in
+content, so the figure could only sort the pairs by content, and no pair
+can be a jingle or a jangle. <code><a href="../reference/flag_jingle_jangle.html">flag_jingle_jangle()</a></code> and
+<code><a href="../reference/plot_label_against_content.html">plot_label_against_content()</a></code> stop in that case, because
+thirds of identical values give no cut points:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/flag_jingle_jangle.html">flag_jingle_jangle</a></span><span class="op">(</span><span class="va">same_label_pairs</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The lower cut has to be smaller than the upper cut, for the labels and for the content. Thirds of the pairs give no such cuts when many pairs have the same similarity; set the cuts by hand then.</span></span></code></pre></div>
+<p>The full names of the scales are no way out. “Beck Depression
+Inventory” and “Patient Health Questionnaire” differ in the names of
+authors and in words such as “Inventory”, not in what they claim to
+measure, so a difference between them says nothing about jingle or
+jangle. A bank with a few labels that differ only a little, such as
+“Depression” and “Postnatal depression”, gives many ties: set
+<code>label_cuts</code> by hand there, or use the figure below.</p>
+</div>
+<div class="section level3">
+<h3 id="coding-against-wording-works-for-every-bank">Coding against wording works for every bank<a class="anchor" aria-label="anchor" href="#coding-against-wording-works-for-every-bank"></a>
+</h3>
+<p><code><a href="../reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> uses the coding where the
+other figure uses the names. Every pair of scales has its own Jaccard
+index, whatever the scales are called, so the figure works for every
+bank. It is the figure to use for a family of scales that all carry one
+label, such as the depression scales above. In a bank whose scales carry
+different labels it can be drawn as well, next to the figure of labels
+against content: then one figure checks the coding and the other the
+names.</p>
+</div>
+<div class="section level3">
+<h3 id="reading-either-figure">Reading either figure<a class="anchor" aria-label="anchor" href="#reading-either-figure"></a>
+</h3>
+<ul>
+<li>Both mark the pairs in the top third of one measure and the bottom
+third of the other. If the two measures had nothing to do with each
+other, about a ninth of the pairs would fall into each marked group by
+chance.</li>
+<li>A marked pair is a candidate for a second look, not an error. Two
+scales can be close in wording because they share a format or a sentence
+frame, and far apart because one is written for clinicians and the other
+for patients.</li>
+<li>The similarity of two labels comes from the same model as the
+similarity of the items. Models of this kind learn from how words are
+used, and words for opposites are used in similar places: on one model,
+“Depression” and “Happiness” came out more similar than “Happiness” and
+“Meaning”. Read the similarity of two labels with that in mind.</li>
+</ul>
+<p>The website of the package shows both figures drawn from the example
+banks with a real model, in the <a href="https://cyplessen.github.io/scaleoverlap/articles/gallery.html">gallery</a>.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="reading-the-result">Reading the result<a class="anchor" aria-label="anchor" href="#reading-the-result"></a>

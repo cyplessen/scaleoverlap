@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,9 +17,16 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/scaleoverlap.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/embedding-check.html">Check the coding against the wording</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Check the coding against the wording</h6></li>
+    <li><a class="dropdown-item" href="../articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="../articles/language-model.html">Run the language model from R</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Examples</h6></li>
+    <li><a class="dropdown-item" href="../articles/gallery.html">Gallery</a></li>
     <li><a class="dropdown-item" href="../articles/example-banks.html">The example item banks</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -37,6 +44,13 @@
       <small>Source: <a href="https://github.com/cyplessen/scaleoverlap/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="scaleoverlap-development-version">scaleoverlap (development version)<a class="anchor" aria-label="anchor" href="#scaleoverlap-development-version"></a></h2>
+<ul><li>New article, <code><a href="../articles/language-model.html">vignette("language-model")</a></code>: what the sentence-embedding model is, how R runs it through reticulate, what the first call downloads and where it is stored, how to choose a model, use a Python of one’s own or bring vectors made elsewhere, and what to do when it does not work.</li>
+<li>
+<code><a href="../articles/embedding-check.html">vignette("embedding-check")</a></code> has a new section on which of its two figures fits which bank. <code><a href="../reference/plot_label_against_content.html">plot_label_against_content()</a></code> needs scales with different labels: when all scales carry one label, every pair has a label similarity of 1 and no pair can be a jingle or a jangle. <code><a href="../reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> works for every bank and is the figure for a family of scales with one label.</li>
+<li>Website: the home page gives an overview of everything the package does, with a diagram of the workflow and both figures of the embedding check. A new gallery (on the website only) shows every figure drawn from the example banks, the figures of the embedding check with vectors made by <code>all-mpnet-base-v2</code> from the content labels of the banks.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="scaleoverlap-020">scaleoverlap 0.2.0<a class="anchor" aria-label="anchor" href="#scaleoverlap-020"></a></h2>
 <ul><li>New: a check of the coding against the wording of the items. <code><a href="../reference/check_embedding.html">check_embedding()</a></code> takes an item bank and one embedding per item and tests whether items coded to the same domain are closer in wording than items coded to different domains (AUC, mean cosine by relation, each scale left out in turn, similarity of wording against the Jaccard index for every pair of scales, coherence of each domain). It is plain R and takes embeddings made with any tool.</li>

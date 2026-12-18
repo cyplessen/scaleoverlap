@@ -219,20 +219,45 @@ without).
   changes. They live in the papers repository and come back in a later
   release once a paper is out.
 - `vignettes/`: “Get started” (`scaleoverlap.Rmd`), “Check the coding
-  against the wording” (`embedding-check.Rmd`) and “The example item
-  banks” (`example-banks.Rmd`, what each bank holds and how it was
-  coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).
-  The embedding article runs on made-up vectors, because the example
-  banks hold no wording and the check must build without Python; its
-  workflow diagram is drawn with ggplot2 inside the article, so it needs
-  no picture file.
+  against the wording” (`embedding-check.Rmd`), “Run the language model
+  from R” (`language-model.Rmd`: what the model is, how reticulate runs
+  it, what the first call downloads, setup and troubleshooting; all code
+  eval = FALSE) and “The example item banks” (`example-banks.Rmd`, what
+  each bank holds and how it was coded). knitr and rmarkdown are in
+  Suggests (Yves agreed 2026-12-11). The embedding article runs on
+  made-up vectors, because the example banks hold no wording and the
+  check must build without Python; its workflow diagram is drawn with
+  ggplot2 inside the article, so it needs no picture file. Its section 6
+  says which of the two figures fits which bank (labels against content
+  needs labels that differ).
+- `vignettes/articles/gallery.Rmd`: a website-only article (in
+  `.Rbuildignore`, linked as “Gallery” in the navigation bar) with
+  several examples of every figure. Its figures of the embedding check
+  read the stored vectors in `dev/example_embeddings/`, by a path
+  relative to the article (pkgdown knits in the article’s folder). Yves
+  asked on 2026-12-18 for the home page to give a complete overview and
+  for several examples of each plot.
+- `dev/make_example_embeddings.R`: embeds the items and labels of the
+  three example banks with
+  [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+  and
+  [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md)
+  (all-mpnet-base-v2) into
+  `dev/example_embeddings/all-mpnet-base-v2.rds`. Run it by hand when
+  the example banks change; it needs Python, which the workflows do not
+  have. The banks hold content labels written by the coder, so these
+  vectors show what the figures look like and are no test of the coding;
+  every page that uses them says so.
 - `_pkgdown.yml`, `.github/workflows/pkgdown.yaml`: the website,
   published to the branch gh-pages. GitHub Pages must be switched on
   (source: gh-pages) once the repo is public.
 - `.github/workflows/check.yaml`: document + figures + R CMD check on
   push; commits generated files to main and logs to the branch
   `ci-output`.
-- `dev/render_figures.R`: draws all README figures into `man/figures/`.
+- `dev/render_figures.R`: draws all README figures into `man/figures/`,
+  among them the workflow diagram of the whole package (`workflow.png`,
+  at the top of the README) and the two figures of the embedding check
+  from the stored example vectors.
 - `dev/make_logo.R`: draws the logo (hex sticker) into
   `man/figures/logo.png`. Yves chose the design on 2026-12-16: the
   radial figure in small, on white. Run it by hand; the check workflow
