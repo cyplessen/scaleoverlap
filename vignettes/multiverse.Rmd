@@ -27,14 +27,20 @@ choices that could reasonably have gone another way:
 * **Compound items**: does an item that touches several domains cover
   each of them, or only the domains it is specifically about
   (`direct_only`)?
-* **Scales**: which scales are in the set, and does the result hang on one
-  of them?
 * **Metric**: the Jaccard index or one of four alternatives.
 * **Summary**: the mean over the pairs of scales or the median.
 
-This article shows how to make these choices visible: first the metric
+Which scales are compared is not on this list. It is the question itself:
+the overlap of all scales used in a field, of the seven scales of an older
+review and of the self-report scales alone are three different quantities.
+A curve that mixed them would show the difference between three questions
+as if it were the uncertainty of one answer. So one multiverse holds one
+set of scales, and another set of scales is another multiverse (see
+[Another question, another multiverse](#another-question-another-multiverse)).
+
+This article shows how to make the choices visible: first the metric
 alone, then one choice at a time, then all choices crossed (a multiverse)
-with a specification curve.
+with one number for all of it and a specification curve.
 
 ```{r setup}
 library(scaleoverlap)
@@ -97,21 +103,13 @@ value of every choice is the main specification. `summarise_sensitivity()`
 keeps the main specification and the specifications that change one
 choice only: the classic sensitivity analysis.
 
-Here each scale is left out in turn, compound items are counted with and
-without their indirect domains, and three metrics and both summaries are
-used.
+Here compound items are counted with and without their indirect domains,
+and all five metrics and both summaries are used.
 
 ```{r multiverse}
-scales <- levels(bank$scale)
-scale_sets <- list(all = scales)
-for (scale in scales) {
-  scale_sets[[paste("without", scale)]] <- setdiff(scales, scale)
-}
-
 multiverse <- multiverse_overlap(
   codings = bank,
-  scale_sets = scale_sets,
-  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
+  metrics = metrics,
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )
@@ -149,12 +147,55 @@ codings <- list(
 
 multiverse <- multiverse_overlap(
   codings = codings,
-  scale_sets = scale_sets,
-  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
+  metrics = metrics,
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )
 nrow(multiverse$specifications)
+```
+
+## One number for the whole multiverse
+
+`summarise_multiverse()` gives, for each metric, the median overlap over
+all specifications and the interval that holds the middle 90% of them,
+next to the main specification. `main_percentile` says where the main
+specification falls among the others: near 0.5 it is a typical choice,
+near 0 or 1 it sits at one end of what the choices could have given.
+
+```{r ensemble}
+summarise_multiverse(multiverse)
+```
+
+Why it is built this way:
+
+* **The median, not the mean.** A few extreme specifications, such as a
+  strict coding under which two short scales share nothing, do not move it.
+* **An interval of specifications, not a confidence interval.** The
+  specifications are not a sample of anything, so there is no sampling
+  error to bound. The interval says how far the choices alone move the
+  result.
+* **Every specification counts once.** The median therefore depends on how
+  many values each choice was given. Here the domain level has two coders
+  and the theme level one, so two thirds of the specifications are at the
+  domain level. `by` keeps choices apart and avoids the question:
+
+```{r ensemble-by}
+summarise_multiverse(multiverse, by = "granularity")
+```
+
+* **No number across metrics.** The metrics are on different scales, so a
+  median over Jaccard indices and z values would mean nothing. Across
+  metrics two things are on a common scale: where the main specification
+  falls within each metric (`main_percentile`), and the ranks of the pairs,
+  which `summarise_pair_stability()` pools over all metrics (see the last
+  section).
+
+`plot_multiverse_summary()` shows all five metrics side by side, one panel
+each with its own axis. It answers whether a conclusion holds under every
+metric.
+
+```{r ensemble-plot, fig.height = 9}
+plot_multiverse_summary(multiverse)
 ```
 
 ## The specification curve
@@ -163,6 +204,8 @@ nrow(multiverse$specifications)
 the lowest to the highest overlap and shows underneath which choices made
 each of them. A choice whose squares gather at one end of the curve moves
 the result; a choice whose squares are spread along the curve does not.
+The grey band and line are the interval and median of
+`summarise_multiverse()`.
 
 ```{r curve}
 plot_specification_curve(multiverse, metric = "jaccard")
@@ -173,14 +216,48 @@ subtitle then says how many specifications lie below it. Set it before
 looking at the curve: a threshold chosen after seeing the curve is one more
 choice that could have gone another way.
 
+## Another question, another multiverse
+
+To ask about another set of scales, call `multiverse_overlap()` again with
+`scales`. Here the four self-report scales of the bank. The result answers
+a different question and is reported next to the first, not mixed into it.
+
+```{r another-question}
+self_report <- c("PHQ-9", "BDI", "CES-D", "SDS")
+multiverse_self_report <- multiverse_overlap(
+  codings = codings,
+  scales = self_report,
+  metrics = metrics,
+  direct_only = c(FALSE, TRUE),
+  aggregation = c("mean", "median")
+)
+summarise_multiverse(multiverse_self_report)
+```
+
+## Does the answer rest on one scale?
+
+Leaving out one scale at a time is a check of its own: it asks whether one
+scale carries the result, not what the overlap of a set of scales is. It
+is done outside the multiverse, for the main specification.
+
+```{r leave-one-out}
+scales <- levels(bank$scale)
+leave_one_out <- data.frame(left_out = scales, mean_jaccard = NA_real_)
+for (index in seq_along(scales)) {
+  without_scale <- bank[bank$scale != scales[index], ]
+  leave_one_out$mean_jaccard[index] <- summarise_overlap(without_scale)$mean_jaccard
+}
+leave_one_out
+```
+
 ## Pairs that stay on top
 
 A robust finding about pairs is a pair that stays among the most (or
 least) overlapping pairs under every specification.
 `summarise_pair_stability()` ranks the pairs within each specification and
 counts how often each pair is in the top or bottom tenth. Ranks are
-compared, not values, so all metrics are pooled; ranks are compared within
-one set of scales only (by default the set of the main specification).
+compared, not values, so all metrics are pooled: this is the summary of a
+multiverse that is on one scale across metrics.
 
 ```{r stability}
 stability <- summarise_pair_stability(multiverse)

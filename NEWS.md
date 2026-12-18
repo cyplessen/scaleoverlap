@@ -9,15 +9,23 @@
   what it gave before; `jaccard_pairs()` and `jaccard_matrix()` stay as the
   short names of the default.
 * New: a multiverse of content overlap. `multiverse_overlap()` crosses
-  coding granularity, coder, set of scales, how compound items count,
-  metric and the summary over pairs, and returns one row per specification
-  and one per pair and specification. `summarise_sensitivity()` keeps the
-  specifications that change one choice at a time,
+  coding granularity, coder, how compound items count, metric and the
+  summary over pairs for one set of scales, and returns one row per
+  specification and one per pair and specification. The set of scales is
+  the question, not a choice: another set is another call.
+  `summarise_multiverse()` gives per metric the median over all
+  specifications with the interval of the middle 90%, next to the main
+  specification and where it falls among them. `summarise_sensitivity()`
+  keeps the specifications that change one choice at a time,
   `summarise_pair_stability()` counts how often each pair of scales is
-  among the most or least overlapping, and `plot_specification_curve()`
-  draws the specification curve with the choices underneath.
+  among the most or least overlapping (pooled over metrics, by rank),
+  `plot_specification_curve()` draws the specification curve of one metric
+  with the choices underneath, and `plot_multiverse_summary()` draws the
+  curves of all metrics side by side.
 * New article, `vignette("multiverse")`: the five metrics, one choice at a
-  time, several codings, the specification curve and the stable pairs.
+  time, several codings, one number for the whole multiverse, the
+  specification curve, another set of scales as another question, leaving
+  out one scale at a time, and the stable pairs.
 
 * New article, `vignette("language-model")`: what the sentence-embedding
   model is, how R runs it through reticulate, what the first call downloads
