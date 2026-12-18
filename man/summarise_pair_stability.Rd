@@ -4,17 +4,13 @@
 \alias{summarise_pair_stability}
 \title{Which pairs of scales stay among the most and least overlapping}
 \usage{
-summarise_pair_stability(multiverse, share = 0.1, scale_set = NULL)
+summarise_pair_stability(multiverse, share = 0.1)
 }
 \arguments{
 \item{multiverse}{The result of \code{\link[=multiverse_overlap]{multiverse_overlap()}}.}
 
 \item{share}{The share of pairs that counts as the top and as the
 bottom of a specification. Default 0.1 (the top and bottom tenth).}
-
-\item{scale_set}{The set of scales whose specifications are ranked.
-\code{NULL} (the default) takes the first set, the one of the main
-specification.}
 }
 \value{
 A tibble with one row per pair of scales (the two names in
@@ -35,12 +31,12 @@ counts how often each pair is in the top or bottom share.
 \details{
 Ranks are compared, not values, so specifications with different metrics
 can be pooled: a pair at the top under the Jaccard index and at the top
-under the chance-corrected z is at the top twice.
+under the chance-corrected z is at the top twice. This is the summary of
+a multiverse that is on a common scale across metrics.
 
-Ranks are only compared within one set of scales. A pair that is in the
-top tenth of 120 pairs and a pair in the top tenth of 15 pairs are not
-in the top of the same thing, so specifications of other sets of scales
-are left out (see \code{scale_set}).
+All specifications of one multiverse compare the same scales (see
+\code{\link[=multiverse_overlap]{multiverse_overlap()}}), so a pair in the top tenth of one specification
+and in the top tenth of another is in the top of the same set of pairs.
 
 Fork: pairs tied with the pair at the cut count as in. With many ties,
 as with the Jaccard index of short scales, more than \code{share} of the pairs

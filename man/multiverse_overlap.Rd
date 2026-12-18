@@ -6,7 +6,7 @@
 \usage{
 multiverse_overlap(
   codings,
-  scale_sets = NULL,
+  scales = NULL,
   metrics = "jaccard",
   direct_only = FALSE,
   aggregation = "mean"
@@ -16,10 +16,10 @@ multiverse_overlap(
 \item{codings}{A named list of named lists of item banks (see the section
 on codings), or one item bank.}
 
-\item{scale_sets}{A named list of character vectors, each naming the
-scales of one set (at least two). \code{NULL} (the default) uses all scales
-of each bank, under the name \code{"all"}. Every scale of a set must be in
-every bank.}
+\item{scales}{The scales to compare: a character vector of at least two
+scale names, each in every bank. \code{NULL} (the default) takes the scales
+of the first bank; every other bank must hold them too. Scales of a
+bank that are not in the set are left out.}
 
 \item{metrics}{Overlap metrics, see \code{\link[=overlap_pairs]{overlap_pairs()}}. Default
 \code{"jaccard"}.}
@@ -32,34 +32,51 @@ count alike, the default) and \code{TRUE} (only direct coverage counts), see
 number: \code{"mean"} (default), \code{"median"} or both.}
 }
 \value{
-A list with two tibbles:
+A list with three elements:
 \itemize{
-\item \code{specifications}: one row per specification, with
-\code{specification_id}, the six choices (\code{granularity}, \code{coder},
-\code{scale_set}, \code{direct_only}, \code{metric}, \code{aggregation}; factors keep the
-order given, so the main specification's values are the first
-levels), \code{n_scales}, \code{n_domains} (domains among the scales of the
-set), \code{n_pairs}, \code{n_pairs_missing} (pairs whose metric is \code{NA}),
-\code{overlap} (the mean or median of the metric over the pairs),
-\code{min_overlap} and \code{max_overlap}.
-\item \code{pairs}: one row per pair of scales and specification, with
-\code{specification_id}, \code{scale_a}, \code{scale_b} and \code{overlap} (the value of
-the metric for that pair).
+\item \code{specifications}: a tibble with one row per specification, with
+\code{specification_id}, the five choices (\code{granularity}, \code{coder},
+\code{direct_only}, \code{metric}, \code{aggregation}; factors keep the order
+given, so the main specification's values are the first levels),
+\code{n_scales}, \code{n_domains} (domains among the scales of the set),
+\code{n_pairs}, \code{n_pairs_missing} (pairs whose metric is \code{NA}), \code{overlap}
+(the mean or median of the metric over the pairs), \code{min_overlap} and
+\code{max_overlap}.
+\item \code{pairs}: a tibble with one row per pair of scales and specification,
+with \code{specification_id}, \code{scale_a}, \code{scale_b} and \code{overlap} (the
+value of the metric for that pair).
+\item \code{scales}: the names of the scales compared.
 }
 }
 \description{
-Computes the overlap of a set of scales under every combination of the
-choices given: coding granularity, coder, set of scales, how compound
-items count, overlap metric and the summary over pairs. Each combination
-is one specification. The result has one row per specification, so that
-a claim can be checked against all of them, and one row per pair of
-scales and specification, so that every number can be traced.
+Computes the overlap of one set of scales under every combination of the
+choices given: coding granularity, coder, how compound items count,
+overlap metric and the summary over pairs. Each combination is one
+specification. The result has one row per specification, so that a claim
+can be checked against all of them, and one row per pair of scales and
+specification, so that every number can be traced.
 }
 \details{
 The first value of every choice is the main specification: the first
-coding, the first set of scales, the first value of \code{direct_only}, the
-first metric and the first summary. It is specification 1.
+coding, the first value of \code{direct_only}, the first metric and the first
+summary. It is specification 1.
 }
+\section{One set of scales, one question}{
+
+The set of scales is not a choice of the multiverse. Which scales are
+compared is the question itself: the overlap of all scales used in a
+field, of the scales of one older review or of the self-report scales
+only are three different quantities, and a curve that mixed them would
+show differences between questions as if they were the uncertainty of
+one answer. So \code{scales} takes one set. For another question, call
+\code{multiverse_overlap()} again with that set; see the article "Check how
+much the overlap depends on your choices" for an example.
+
+Leaving out one scale at a time is a different check again: it asks how
+much the answer rests on a single scale. Do it with
+\code{\link[=summarise_overlap]{summarise_overlap()}} in a loop, outside the multiverse.
+}
+
 \section{Codings}{
 
 \code{codings} is a list of lists of item banks: the outer names are the
@@ -78,10 +95,11 @@ The metrics are on different scales: the Dice coefficient and the overlap
 coefficient are never smaller than the Jaccard index of the same pair, and
 the chance-corrected z is not bounded by 0 and 1. A difference between
 specifications that differ in their metric is therefore no sign of
-instability. Compare values within a metric (one specification curve per
-metric, see \code{\link[=plot_specification_curve]{plot_specification_curve()}}) and use ranks to compare across
-metrics (see \code{\link[=summarise_pair_stability]{summarise_pair_stability()}}). The Dice coefficient orders
-the pairs exactly as the Jaccard index does.
+instability. Compare values within a metric (\code{\link[=summarise_multiverse]{summarise_multiverse()}},
+one specification curve per metric with \code{\link[=plot_specification_curve]{plot_specification_curve()}},
+all metrics side by side with \code{\link[=plot_multiverse_summary]{plot_multiverse_summary()}}) and use ranks
+to compare across metrics (\code{\link[=summarise_pair_stability]{summarise_pair_stability()}}). The Dice
+coefficient orders the pairs exactly as the Jaccard index does.
 }
 
 \examples{
@@ -94,12 +112,18 @@ second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
 
 multiverse <- multiverse_overlap(
   codings = list(domain = list(first = bank, second = second_coder)),
-  scale_sets = list(
-    all = levels(bank$scale),
-    without_phq9 = setdiff(levels(bank$scale), "PHQ-9")
-  ),
   metrics = c("jaccard", "weighted_jaccard"),
   direct_only = c(FALSE, TRUE)
 )
 multiverse$specifications
+
+# Another question, so another multiverse: the self-report scales only.
+self_report <- c("PHQ-9", "BDI", "CES-D", "SDS")
+multiverse_self_report <- multiverse_overlap(
+  codings = list(domain = list(first = bank, second = second_coder)),
+  scales = self_report,
+  metrics = c("jaccard", "weighted_jaccard"),
+  direct_only = c(FALSE, TRUE)
+)
+summarise_multiverse(multiverse_self_report)
 }

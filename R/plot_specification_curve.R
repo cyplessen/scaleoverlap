@@ -10,6 +10,11 @@
 # file computes, and the axis labels name them. Drawing it as one ggplot
 # needs no further package for combining plots and leaves a ggplot object
 # that can be changed like any other.
+#
+# plot_multiverse_summary() draws the curves of all metrics of a multiverse,
+# one small panel each, with the median over specifications and the interval
+# of summarise_multiverse(). It has no rows of choices; it answers whether
+# the conclusion holds under every metric.
 
 #' Specification curve of a multiverse of content overlap
 #'
@@ -20,9 +25,13 @@
 #'
 #' One curve shows one metric. The metrics are on different scales (see
 #' [overlap_pairs()]), so specifications with different metrics are not
-#' sorted on one curve; draw one curve per metric instead. Choices with a
-#' single value in the multiverse are left out of the rows underneath,
-#' because they do not separate any specifications.
+#' sorted on one curve; draw one curve per metric instead, or all metrics
+#' side by side with [plot_multiverse_summary()]. Choices with a single
+#' value in the multiverse are left out of the rows underneath, because
+#' they do not separate any specifications.
+#'
+#' A grey band holds the middle `interval` of the specifications and a line
+#' marks their median, the numbers of [summarise_multiverse()].
 #'
 #' @param multiverse The result of [multiverse_overlap()].
 #' @param metric The metric to draw. `NULL` (the default) takes the first
@@ -30,6 +39,9 @@
 #' @param threshold Optional: a value set in advance, below which the
 #'   overlap counts as low (or above which as high). Drawn as a dashed line;
 #'   the subtitle says how many specifications lie below it.
+#' @param interval Share of specifications in the grey band, see
+#'   [summarise_multiverse()]. Default 0.9. `NULL` draws neither band nor
+#'   median.
 #' @param title,subtitle,caption Text of the figure. `NULL` gives a default.
 #' @param text_size Size of the text in the panel, in ggplot2 units.
 #'
@@ -41,17 +53,20 @@
 #'
 #' @examples
 #' bank <- example_item_bank("depression")
-#' scales <- levels(bank$scale)
 #'
-#' # Leave each scale out in turn, next to the set of all scales.
-#' scale_sets <- list(all = scales)
-#' for (scale in scales) {
-#'   scale_sets[[paste("without", scale)]] <- setdiff(scales, scale)
-#' }
+#' # A made-up second coder, who moves all items on fatigue to energy loss,
+#' # and a coarser level that groups the sleep symptoms into one theme.
+#' second_coder <- bank
+#' second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
+#' theme_bank <- bank
+#' sleep <- c("Early insomnia", "Middle insomnia", "Late insomnia", "Hypersomnia")
+#' theme_bank$domain[theme_bank$domain %in% sleep] <- "Sleep"
 #'
 #' multiverse <- multiverse_overlap(
-#'   codings = bank,
-#'   scale_sets = scale_sets,
+#'   codings = list(
+#'     domain = list(first = bank, second = second_coder),
+#'     theme = list(first = theme_bank)
+#'   ),
 #'   direct_only = c(FALSE, TRUE),
 #'   aggregation = c("mean", "median")
 #' )
@@ -60,6 +75,7 @@
 plot_specification_curve <- function(multiverse,
                                      metric = NULL,
                                      threshold = NULL,
+                                     interval = 0.9,
                                      title = NULL,
                                      subtitle = NULL,
                                      caption = NULL,
@@ -68,6 +84,9 @@ plot_specification_curve <- function(multiverse,
   metric <- choose_curve_metric(specifications, metric)
   if (!is.null(threshold) && (!is.numeric(threshold) || length(threshold) != 1)) {
     stop("`threshold` must be one number.", call. = FALSE)
+  }
+  if (!is.null(interval)) {
+    check_interval(interval)
   }
 
   of_metric <- specifications[as.character(specifications$metric) == metric, ]
@@ -83,6 +102,7 @@ plot_specification_curve <- function(multiverse,
   curve$rank <- seq_len(nrow(curve))
   curve$is_main <- curve$specification_id == main_id
   n_curve <- nrow(curve)
+  ensemble <- if (is.null(interval)) NULL else compute_ensemble(curve$overlap, interval)
 
   # ---- where everything goes on the y axis ----
   curve_values <- c(curve$overlap, threshold)
@@ -108,14 +128,14 @@ plot_specification_curve <- function(multiverse,
   curve_breaks <- pretty(c(curve_bottom, curve_top), n = 4)
   curve_breaks <- curve_breaks[curve_breaks >= curve_bottom - row_step / 2 &
     curve_breaks <= curve_top + row_step / 2]
-  digits <- if (metric == "chance_z") 1 else 2
-  curve_labels <- formatC(curve_breaks, format = "f", digits = digits)
+  digits <- choose_digits(metric)
+  curve_labels <- format_overlap(curve_breaks, digits)
 
   # ---- text ----
   metric_label <- overlap_metric_labels[[metric]]
   aggregations <- unique(as.character(curve$aggregation))
   summary_word <- if (length(aggregations) == 1) {
-    paste0(toupper(substr(aggregations, 1, 1)), substring(aggregations, 2))
+    capitalise_first(aggregations)
   } else {
     "Mean or median"
   }
@@ -127,13 +147,22 @@ plot_specification_curve <- function(multiverse,
     subtitle_text <- paste0(
       summary_word, " ", metric_label, " over the pairs of scales, under ",
       n_curve, " specifications: from ",
-      formatC(min(curve$overlap), format = "f", digits = digits), " to ",
-      formatC(max(curve$overlap), format = "f", digits = digits), "."
+      format_overlap(min(curve$overlap), digits), " to ",
+      format_overlap(max(curve$overlap), digits), "."
     )
     if (length(main_value) == 1) {
       subtitle_text <- paste0(
         subtitle_text, " Main specification: ",
-        formatC(main_value, format = "f", digits = digits), "."
+        format_overlap(main_value, digits), "."
+      )
+    }
+    if (!is.null(ensemble)) {
+      subtitle_text <- paste0(
+        subtitle_text, " Median over specifications: ",
+        format_overlap(ensemble$median, digits),
+        "; middle ", round(100 * interval), "%: ",
+        format_overlap(ensemble$lower, digits), " to ",
+        format_overlap(ensemble$upper, digits), "."
       )
     }
     if (!is.null(threshold)) {
@@ -147,11 +176,18 @@ plot_specification_curve <- function(multiverse,
     subtitle <- wrap_text(subtitle_text)
   }
   if (is.null(caption)) {
-    caption <- wrap_text(paste0(
+    caption_text <- paste0(
       "Each column is one specification. The squares below a point show the ",
       "choices that made it. Larger point and darker squares: the main ",
       "specification, every choice at its first value."
-    ))
+    )
+    if (!is.null(ensemble)) {
+      caption_text <- paste0(
+        caption_text, " Grey band: the middle ", round(100 * interval),
+        "% of the specifications; grey line: their median."
+      )
+    }
+    caption <- wrap_text(caption_text)
   }
 
   # ---- the figure ----
@@ -167,6 +203,24 @@ plot_specification_curve <- function(multiverse,
       ymin = -Inf, ymax = Inf,
       fill = "#f1f1ee", colour = NA
     )
+  }
+
+  # The band and the median come after the column of the main specification
+  # (the band is see-through, so the column shows through it) and before the
+  # points, which are drawn on top.
+  if (!is.null(ensemble)) {
+    plot <- plot +
+      ggplot2::annotate(
+        "rect",
+        xmin = 0.5, xmax = n_curve + 0.5,
+        ymin = ensemble$lower, ymax = ensemble$upper,
+        fill = ensemble_band_colour, alpha = 0.55, colour = NA
+      ) +
+      ggplot2::annotate(
+        "segment",
+        x = 0.5, xend = n_curve + 0.5, y = ensemble$median, yend = ensemble$median,
+        colour = ink_secondary, linewidth = 0.4
+      )
   }
 
   plot <- plot +
@@ -245,7 +299,244 @@ plot_specification_curve <- function(multiverse,
 }
 
 
+#' All metrics of a multiverse side by side
+#'
+#' One small panel per metric: the specifications of that metric sorted from
+#' the lowest to the highest overlap, a grey band for the middle `interval`
+#' of them, a line at their median and a larger point for the main
+#' specification. Each panel has its own axis, because the metrics are on
+#' different scales (see [overlap_pairs()]): the figure answers whether a
+#' conclusion holds under every metric, not which metric gives the highest
+#' number.
+#'
+#' For the choices behind the points of one metric, draw its curve with
+#' [plot_specification_curve()]. The numbers in the panels are those of
+#' [summarise_multiverse()].
+#'
+#' @param multiverse The result of [multiverse_overlap()].
+#' @param interval Share of specifications in the grey band. Default 0.9.
+#' @param title,subtitle,caption Text of the figure. `NULL` gives a default.
+#' @param text_size Size of the text in the panels, in ggplot2 units.
+#'
+#' @return A ggplot object.
+#'
+#' @examples
+#' bank <- example_item_bank("depression")
+#' multiverse <- multiverse_overlap(
+#'   codings = bank,
+#'   metrics = c("jaccard", "dice", "overlap_coefficient",
+#'               "weighted_jaccard", "chance_z"),
+#'   direct_only = c(FALSE, TRUE),
+#'   aggregation = c("mean", "median")
+#' )
+#' plot_multiverse_summary(multiverse)
+#' @export
+plot_multiverse_summary <- function(multiverse,
+                                    interval = 0.9,
+                                    title = NULL,
+                                    subtitle = NULL,
+                                    caption = NULL,
+                                    text_size = 3.1) {
+  multiverse <- check_multiverse(multiverse)
+  check_interval(interval)
+  specifications <- multiverse$specifications
+  ensembles <- summarise_multiverse(multiverse, interval = interval)
+  metrics <- as.character(ensembles$metric)
+
+  # The panels follow the order in which the metrics were given, and carry
+  # their names in words, as titles: with a capital letter.
+  panel_levels <- capitalise_first(unname(overlap_metric_labels[metrics]))
+
+  # Sort the specifications within each metric.
+  curves <- vector("list", length(metrics))
+  for (index in seq_along(metrics)) {
+    metric <- metrics[index]
+    of_metric <- specifications[as.character(specifications$metric) == metric, ]
+    main_id <- min(of_metric$specification_id)
+    of_metric <- of_metric[!is.na(of_metric$overlap), ]
+    of_metric <- of_metric[order(of_metric$overlap, of_metric$specification_id), ]
+    curves[[index]] <- data.frame(
+      panel = panel_levels[index],
+      rank = seq_len(nrow(of_metric)),
+      overlap = of_metric$overlap,
+      is_main = of_metric$specification_id == main_id,
+      stringsAsFactors = FALSE
+    )
+  }
+  curves <- do.call(rbind, curves)
+  curves$panel <- factor(curves$panel, levels = panel_levels)
+  n_largest <- max(curves$rank)
+
+  # One line of text per panel, above its highest point, in the room that
+  # the axis leaves at the top.
+  labels <- data.frame(
+    panel = factor(panel_levels, levels = panel_levels),
+    x = 0.5,
+    y = NA_real_,
+    label = NA_character_,
+    stringsAsFactors = FALSE
+  )
+  for (index in seq_along(metrics)) {
+    digits <- choose_digits(metrics[index])
+    format_value <- function(value) format_overlap(value, digits)
+    labels$y[index] <- max(curves$overlap[curves$panel == panel_levels[index]])
+    labels$label[index] <- paste0(
+      "Main specification ", format_value(ensembles$main[index]),
+      " (above ", round(100 * ensembles$main_percentile[index]), "% of them); ",
+      "median ", format_value(ensembles$median[index]),
+      "; middle ", round(100 * interval), "%: ",
+      format_value(ensembles$lower[index]), " to ",
+      format_value(ensembles$upper[index])
+    )
+  }
+  bands <- data.frame(
+    panel = factor(panel_levels, levels = panel_levels),
+    lower = ensembles$lower,
+    upper = ensembles$upper,
+    median = ensembles$median
+  )
+
+  if (is.null(title)) {
+    title <- "Overlap under every specification, for each metric"
+  }
+  if (is.null(subtitle)) {
+    n_scales <- if (is.null(multiverse$scales)) NULL else length(multiverse$scales)
+    subtitle <- wrap_text(paste0(
+      "Each panel is one metric, its ",
+      if (length(unique(ensembles$n_specifications)) == 1) {
+        paste0(ensembles$n_specifications[1], " ")
+      } else {
+        ""
+      },
+      "specifications sorted from the lowest to the highest overlap",
+      if (is.null(n_scales)) "" else paste0(" of the ", n_scales, " scales"),
+      ". The metrics are on different scales, so each panel has its own axis."
+    ))
+  }
+  if (is.null(caption)) {
+    caption <- wrap_text(paste0(
+      "Larger point: the main specification, every choice at its first value. ",
+      "Grey band: the middle ", round(100 * interval), "% of the specifications; ",
+      "grey line: their median. \"Above x%\" says where the main ",
+      "specification falls among the specifications of its metric."
+    ))
+  }
+
+  ggplot2::ggplot() +
+    ggplot2::geom_rect(
+      data = bands,
+      mapping = ggplot2::aes(
+        xmin = 0.5, xmax = n_largest + 0.5,
+        ymin = .data$lower, ymax = .data$upper
+      ),
+      fill = ensemble_band_colour, alpha = 0.55, colour = NA
+    ) +
+    ggplot2::geom_segment(
+      data = bands,
+      mapping = ggplot2::aes(
+        x = 0.5, xend = n_largest + 0.5,
+        y = .data$median, yend = .data$median
+      ),
+      colour = ink_secondary, linewidth = 0.4
+    ) +
+    ggplot2::geom_point(
+      data = curves[!curves$is_main, ],
+      mapping = ggplot2::aes(x = .data$rank, y = .data$overlap),
+      colour = single_series_colour, size = 1.2
+    ) +
+    ggplot2::geom_point(
+      data = curves[curves$is_main, ],
+      mapping = ggplot2::aes(x = .data$rank, y = .data$overlap),
+      colour = single_series_colour, size = 3
+    ) +
+    ggplot2::geom_text(
+      data = labels,
+      mapping = ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
+      hjust = 0, vjust = -0.6, size = text_size, colour = ink_primary
+    ) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$panel), ncol = 1, scales = "free_y") +
+    ggplot2::scale_x_continuous(
+      name = "Specifications of each metric, from the lowest to the highest overlap",
+      breaks = NULL,
+      expand = ggplot2::expansion(add = 0.5)
+    ) +
+    ggplot2::scale_y_continuous(
+      name = NULL,
+      breaks = scales_pretty_breaks,
+      # Room above the highest point for the line of text.
+      expand = ggplot2::expansion(mult = c(0.08, 0.3))
+    ) +
+    ggplot2::labs(title = title, subtitle = subtitle, caption = caption) +
+    theme_overlap() +
+    ggplot2::theme(
+      panel.grid.major.x = ggplot2::element_blank(),
+      strip.text = ggplot2::element_text(
+        colour = ink_primary, face = "bold", hjust = 0, size = 10
+      ),
+      panel.spacing.y = ggplot2::unit(10, "pt")
+    )
+}
+
+
 # ---- internal helpers --------------------------------------------------------
+
+
+# A light grey for the band of the middle specifications; drawn see-through,
+# so that the column of the main specification shows through it.
+ensemble_band_colour <- "#cfcfc8"
+
+
+#' Digits for the values of a metric
+#'
+#' @param metric The name of a metric.
+#' @return 1 for the chance-corrected z, whose values reach beyond 1; 2 for
+#'   the metrics between 0 and 1.
+#' @noRd
+choose_digits <- function(metric) {
+  if (metric == "chance_z") 1 else 2
+}
+
+
+#' Write the first letter of a text as a capital
+#'
+#' @param text A character vector.
+#' @return The same text with a capital first letter.
+#' @noRd
+capitalise_first <- function(text) {
+  paste0(toupper(substr(text, 1, 1)), substring(text, 2))
+}
+
+
+#' Three or four rounded breaks inside the range of a panel
+#'
+#' @param limits The limits of the axis.
+#' @return A numeric vector of breaks.
+#' @noRd
+scales_pretty_breaks <- function(limits) {
+  breaks <- pretty(limits, n = 4)
+  inside <- breaks[breaks >= limits[1] & breaks <= limits[2]]
+  # A narrow range can leave a single break inside, and one tick does not
+  # say how far apart the values are.
+  if (length(inside) < 2) {
+    breaks <- pretty(limits, n = 8)
+    inside <- breaks[breaks >= limits[1] & breaks <= limits[2]]
+  }
+  inside
+}
+
+
+#' Write a value of a metric with a fixed number of digits
+#'
+#' @param value Numbers.
+#' @param digits Digits after the point.
+#' @return Text. A value that rounds to zero is written without a minus
+#'   sign ("0.0", not "-0.0").
+#' @noRd
+format_overlap <- function(value, digits) {
+  rounded <- round(value, digits)
+  rounded[!is.na(rounded) & rounded == 0] <- 0
+  formatC(rounded, format = "f", digits = digits)
+}
 
 #' Pick the metric of the curve
 #'

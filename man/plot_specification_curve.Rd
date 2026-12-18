@@ -8,6 +8,7 @@ plot_specification_curve(
   multiverse,
   metric = NULL,
   threshold = NULL,
+  interval = 0.9,
   title = NULL,
   subtitle = NULL,
   caption = NULL,
@@ -23,6 +24,10 @@ metric of the multiverse, with a message if there are others.}
 \item{threshold}{Optional: a value set in advance, below which the
 overlap counts as low (or above which as high). Drawn as a dashed line;
 the subtitle says how many specifications lie below it.}
+
+\item{interval}{Share of specifications in the grey band, see
+\code{\link[=summarise_multiverse]{summarise_multiverse()}}. Default 0.9. \code{NULL} draws neither band nor
+median.}
 
 \item{title, subtitle, caption}{Text of the figure. \code{NULL} gives a default.}
 
@@ -40,23 +45,30 @@ every choice) is marked.
 \details{
 One curve shows one metric. The metrics are on different scales (see
 \code{\link[=overlap_pairs]{overlap_pairs()}}), so specifications with different metrics are not
-sorted on one curve; draw one curve per metric instead. Choices with a
-single value in the multiverse are left out of the rows underneath,
-because they do not separate any specifications.
+sorted on one curve; draw one curve per metric instead, or all metrics
+side by side with \code{\link[=plot_multiverse_summary]{plot_multiverse_summary()}}. Choices with a single
+value in the multiverse are left out of the rows underneath, because
+they do not separate any specifications.
+
+A grey band holds the middle \code{interval} of the specifications and a line
+marks their median, the numbers of \code{\link[=summarise_multiverse]{summarise_multiverse()}}.
 }
 \examples{
 bank <- example_item_bank("depression")
-scales <- levels(bank$scale)
 
-# Leave each scale out in turn, next to the set of all scales.
-scale_sets <- list(all = scales)
-for (scale in scales) {
-  scale_sets[[paste("without", scale)]] <- setdiff(scales, scale)
-}
+# A made-up second coder, who moves all items on fatigue to energy loss,
+# and a coarser level that groups the sleep symptoms into one theme.
+second_coder <- bank
+second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
+theme_bank <- bank
+sleep <- c("Early insomnia", "Middle insomnia", "Late insomnia", "Hypersomnia")
+theme_bank$domain[theme_bank$domain \%in\% sleep] <- "Sleep"
 
 multiverse <- multiverse_overlap(
-  codings = bank,
-  scale_sets = scale_sets,
+  codings = list(
+    domain = list(first = bank, second = second_coder),
+    theme = list(first = theme_bank)
+  ),
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )
