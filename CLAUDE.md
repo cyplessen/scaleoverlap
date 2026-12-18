@@ -165,11 +165,17 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   columns after the metric (`mean_dice`, ...), never `mean_jaccard` for
   another metric. Dice is 2J / (1 + J): same order of pairs as Jaccard.
 - `R/multiverse.R`, `R/plot_specification_curve.R`: `multiverse_overlap()`
-  (codings as list granularity -> coder -> bank; metrics; `direct_only`;
+  (codings as a list granularity -> consensus bank; metrics; `direct_only`;
   mean or median) for ONE set of scales (`scales`). Yves decided on
-  2026-12-18 that the set of scales is the question (the estimand), not a
-  choice of the multiverse: another set is another call, and leaving out one
-  scale at a time is a separate check with `summarise_overlap()`.
+  2026-12-18 that only equally defensible paths of one question belong in
+  the multiverse (Del Giudice and Gangestad, 2021): the set of scales is the
+  question (another set is another call; leaving out one scale at a time is
+  a separate check with `summarise_overlap()`); coders are not a choice
+  (the consensus is analysed, coders go to `compare_codings()` in
+  `R/compare_codings.R`); a coding into a few broad themes and the overlap
+  coefficient answer other questions and are reported apart; Dice repeats
+  Jaccard. The recommended metrics are Jaccard, item-weighted Jaccard and
+  chance-corrected z; the function does not enforce this.
   `summarise_multiverse()` (per metric: main, median over specifications,
   middle 90%, `main_percentile`; `by` keeps choices apart; no pooling of
   values across metrics, which are on different scales),
@@ -211,10 +217,11 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   for good and their coding still changes. They live in the papers
   repository and come back in a later release once a paper is out.
 - `vignettes/multiverse.Rmd`: "Check how much the overlap depends on your
-  choices" (metrics, one choice at a time, several codings, one number for
-  the multiverse, specification curve, another set of scales as another
+  choices" (which choices belong in a multiverse, metrics, the multiverse,
+  one number for it, specification curve, nesting and broad themes reported
+  apart, coders as a reliability check, another set of scales as another
   multiverse, leave one scale out, stable pairs), on the depression example
-  bank with a made-up second coder and theme level.
+  bank with a second granularity (insomnia merged) and two made-up raters.
 - `vignettes/`: "Get started" (`scaleoverlap.Rmd`), "Check the coding
   against the wording" (`embedding-check.Rmd`), "Run the language model from
   R" (`language-model.Rmd`: what the model is, how reticulate runs it, what
