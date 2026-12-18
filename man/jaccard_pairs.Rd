@@ -25,6 +25,9 @@ construct. That is the comparison of interest when scales with different
 labels are suspected to measure overlapping content, or scales with the
 same label different content.
 }
+\details{
+The same table with another overlap metric: \code{\link[=overlap_pairs]{overlap_pairs()}}.
+}
 \examples{
 bank <- example_item_bank("depression")
 jaccard_pairs(bank)

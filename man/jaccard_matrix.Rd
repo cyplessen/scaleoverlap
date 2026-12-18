@@ -17,7 +17,7 @@ A symmetric numeric matrix with one row and one column per scale.
 The diagonal is 1: a scale shares all of its content with itself.
 }
 \description{
-Pairwise Jaccard index between scales, as a matrix
+The same matrix with another overlap metric: \code{\link[=overlap_matrix]{overlap_matrix()}}.
 }
 \examples{
 bank <- example_item_bank("depression")

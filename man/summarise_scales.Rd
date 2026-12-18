@@ -4,19 +4,27 @@
 \alias{summarise_scales}
 \title{Summarise each scale}
 \usage{
-summarise_scales(bank, direct_only = FALSE)
+summarise_scales(
+  bank,
+  direct_only = FALSE,
+  metric = c("jaccard", "dice", "overlap_coefficient", "weighted_jaccard", "chance_z")
+)
 }
 \arguments{
 \item{bank}{An item bank with at least two scales, see \code{\link[=as_item_bank]{as_item_bank()}}.}
 
 \item{direct_only}{If \code{TRUE}, only direct coverage counts. See
 \code{\link[=coverage_matrix]{coverage_matrix()}}.}
+
+\item{metric}{The overlap metric, \code{"jaccard"} by default. See
+\code{\link[=overlap_pairs]{overlap_pairs()}} for the five metrics.}
 }
 \value{
 A tibble with one row per scale and the columns \code{scale},
 \code{construct}, \code{n_items}, \code{n_domains} (domains the scale covers),
 \code{n_unique_domains} (domains no other scale in the bank covers) and
-\code{mean_jaccard} (mean Jaccard index with all other scales).
+\code{mean_jaccard} (mean Jaccard index with all other scales). With another
+metric the last column is named after it, for example \code{mean_dice}.
 }
 \description{
 Summarise each scale
@@ -24,4 +32,5 @@ Summarise each scale
 \examples{
 bank <- example_item_bank("depression")
 summarise_scales(bank)
+summarise_scales(bank, metric = "weighted_jaccard")
 }

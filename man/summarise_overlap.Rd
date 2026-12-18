@@ -4,19 +4,28 @@
 \alias{summarise_overlap}
 \title{Summarise the overlap of the whole bank in one row}
 \usage{
-summarise_overlap(bank, direct_only = FALSE)
+summarise_overlap(
+  bank,
+  direct_only = FALSE,
+  metric = c("jaccard", "dice", "overlap_coefficient", "weighted_jaccard", "chance_z")
+)
 }
 \arguments{
 \item{bank}{An item bank with at least two scales, see \code{\link[=as_item_bank]{as_item_bank()}}.}
 
 \item{direct_only}{If \code{TRUE}, only direct coverage counts. See
 \code{\link[=coverage_matrix]{coverage_matrix()}}.}
+
+\item{metric}{The overlap metric, \code{"jaccard"} by default. See
+\code{\link[=overlap_pairs]{overlap_pairs()}} for the five metrics.}
 }
 \value{
 A one-row tibble with \code{n_scales}, \code{n_items}, \code{n_domains},
 \code{mean_jaccard}, \code{min_jaccard}, \code{max_jaccard} (over all pairs of scales),
 \code{n_domains_one_scale} (domains covered by a single scale) and
-\code{n_domains_all_scales} (domains covered by every scale).
+\code{n_domains_all_scales} (domains covered by every scale). With another
+metric the three overlap columns are named after it, for example
+\code{mean_dice}, \code{min_dice} and \code{max_dice}.
 }
 \description{
 The headline numbers of a content analysis.
@@ -24,4 +33,5 @@ The headline numbers of a content analysis.
 \examples{
 bank <- example_item_bank("depression")
 summarise_overlap(bank)
+summarise_overlap(bank, metric = "chance_z")
 }
