@@ -155,6 +155,23 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
 - `R/item_bank.R`: the one data structure (a plain tibble, one row per
   item-domain link) and everything that reads it.
 - `R/coverage.R`, `R/jaccard.R`, `R/summaries.R`: the numbers.
+- `R/overlap_metrics.R`: `overlap_pairs()` and `overlap_matrix()`, the
+  overlap with a choice of metric (Jaccard default, Dice, overlap
+  coefficient, item-weighted Jaccard, chance-corrected z). Yves asked on
+  2026-12-18 for the metric as an option with Jaccard as the default.
+  `jaccard_pairs()` and `jaccard_matrix()` call them with the default and
+  must keep giving exactly what they gave before (checked on 2026-12-18
+  against the four banks of the papers: identical). Summaries name their
+  columns after the metric (`mean_dice`, ...), never `mean_jaccard` for
+  another metric. Dice is 2J / (1 + J): same order of pairs as Jaccard.
+- `R/multiverse.R`, `R/plot_specification_curve.R`: `multiverse_overlap()`
+  (codings as list granularity -> coder -> bank; scale sets; metrics;
+  `direct_only`; mean or median), `summarise_sensitivity()` (one choice at
+  a time), `summarise_pair_stability()` (ranks within one scale set) and
+  the specification curve (one metric per curve, because the metrics are on
+  different scales; drawn as one ggplot, the rows of choices placed below
+  the curve on the same y axis, so no package for combining plots is
+  needed). Built on the branch `dev` on 2026-12-18, not yet on main.
 - `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme, ordering.
 - `R/embedding_check.R`: `check_embedding()`, the check of the coding against
   the wording of the items. Plain R: it takes a matrix of embeddings.
@@ -185,6 +202,10 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   2026-12-14 before the CRAN submission, because CRAN archives every version
   for good and their coding still changes. They live in the papers
   repository and come back in a later release once a paper is out.
+- `vignettes/multiverse.Rmd`: "Check how much the overlap depends on your
+  choices" (metrics, one choice at a time, several codings, specification
+  curve, stable pairs), on the depression example bank with a made-up
+  second coder and theme level.
 - `vignettes/`: "Get started" (`scaleoverlap.Rmd`), "Check the coding
   against the wording" (`embedding-check.Rmd`), "Run the language model from
   R" (`language-model.Rmd`: what the model is, how reticulate runs it, what
