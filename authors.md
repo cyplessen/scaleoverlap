@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/cyplessen/scaleoverlap/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/cyplessen/scaleoverlap/blob/v0.2.0/inst/CITATION)
 
 Plessen C (2026). *scaleoverlap: Visualise and Quantify Content Overlap
 Between Measurement Scales*.
