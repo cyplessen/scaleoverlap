@@ -53,6 +53,12 @@ wording.
 - R-universe holds only the latest build. A fixed version is installed from a
   tag (`pak::pak("cyplessen/scaleoverlap@v0.1.0")`), which is what the papers
   repository does.
+- Between releases main carries a development version (0.1.0.9000 since
+  2026-12-18), so that an installed copy of main is not mistaken for the
+  release.
+- The embedding check was built on the branch `dev` and merged into main by
+  fast-forward on 2026-12-18. Keep `dev` and do not rewrite its history: its
+  commit 6742ba4 is installed by fixed commit elsewhere.
 - `cran-comments.md` and the list below stay for a later CRAN submission.
 
 ## Before CRAN (on hold since 2026-12-15, Yves decides)
@@ -151,6 +157,8 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   reticulate is in Suggests. The tests replace `embed_text()` with a made-up
   model; the one test with the real model runs only with
   `SCALEOVERLAP_TEST_MODEL=true`, so the check workflow needs no Python.
+  Yves agreed on 2026-12-18 to reticulate (>= 1.41.0) in Suggests and to
+  `stats` back in Imports.
 - `R/overlap_wording.R`, `R/plot_overlap_against_wording.R`: the Jaccard
   index of every pair of scales against the similarity of their wording (the
   table `scale_pairs` of `check_embedding()`), for banks in which all scales
@@ -170,9 +178,13 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   2026-12-14 before the CRAN submission, because CRAN archives every version
   for good and their coding still changes. They live in the papers
   repository and come back in a later release once a paper is out.
-- `vignettes/`: "Get started" (`scaleoverlap.Rmd`) and "The example item
-  banks" (`example-banks.Rmd`, what each bank holds and how it was coded).
-  knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).
+- `vignettes/`: "Get started" (`scaleoverlap.Rmd`), "Check the coding
+  against the wording" (`embedding-check.Rmd`) and "The example item banks"
+  (`example-banks.Rmd`, what each bank holds and how it was coded). knitr and
+  rmarkdown are in Suggests (Yves agreed 2026-12-11). The embedding article
+  runs on made-up vectors, because the example banks hold no wording and the
+  check must build without Python; its workflow diagram is drawn with ggplot2
+  inside the article, so it needs no picture file.
 - `_pkgdown.yml`, `.github/workflows/pkgdown.yaml`: the website, published to
   the branch gh-pages. GitHub Pages must be switched on (source: gh-pages)
   once the repo is public.
