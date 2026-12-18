@@ -156,6 +156,9 @@ saveRDS(embeddings, "item_embeddings.rds")
 - Vectors made with another tool work as well: a numeric matrix with one row
   per item and the item ids as row names.
 
+What the model is, how R runs it through Python, what the first call
+downloads and how to set it up: `vignette("language-model")`.
+
 For this article the vectors are made up. Every item gets three parts: a
 direction that all items share (real items of one construct are all somewhat
 alike in wording), the direction of each domain it is coded to, and noise. So
@@ -312,9 +315,90 @@ flag_jingle_jangle(pairs)
 plot_label_against_content(pairs)
 ```
 
-This figure needs scales with different labels. Where all scales of a bank
-carry the same label, as in the depression bank, where every scale measures
-depression, `plot_overlap_against_wording()` is the figure to use.
+This figure needs scales with different labels. The next section says why,
+and which figure to use instead.
+
+## 6. Which figure for which bank
+
+The check draws two figures. Both have one point or line per pair of scales,
+and both mark the pairs on which two measures disagree. But they answer
+different questions and need different banks.
+
+| | `plot_overlap_against_wording()` | `plot_label_against_content()` |
+|---|---|---|
+| Question | Does the coding agree with the wording? | Do the names of the scales match what their items ask? |
+| Compares | the Jaccard index of the coding with the similarity of the wording | the similarity of the labels with the similarity of the wording |
+| Needs | the coding and the wording | the labels (`construct`) and the wording; no coding |
+| Works for | every bank with two or more scales | banks whose scales carry different labels |
+| Marks | pairs coded alike but worded differently, and pairs coded apart but worded alike | jingle candidates (similar labels, dissimilar content) and jangle candidates (dissimilar labels, similar content) |
+
+### Labels against content needs labels that differ
+
+A jingle is one name for different things, a jangle different names for one
+thing. To find either, the figure compares how similar the names of two
+scales are with how similar their items are. That only works when the names
+differ: a bank of happiness, life satisfaction, meaning and wellbeing scales,
+or of grit, conscientiousness and self-control scales, each with a construct
+of its own.
+
+In the depression bank every scale measures depression, so every scale
+carries the label "Depression". Then every pair of scales has a label
+similarity of exactly 1:
+
+```{r same-label}
+depression_labelled <- bank
+depression_labelled$construct <- "Depression"
+one_label <- rbind(Depression = rnorm(n_dimensions))
+
+same_label_pairs <- label_content_pairs(depression_labelled, embeddings, one_label)
+table(same_label_pairs$label_similarity)
+```
+
+The left axis of the figure would hold all 28 pairs in one point. There is no
+difference in the names to set against the difference in content, so the
+figure could only sort the pairs by content, and no pair can be a jingle or a
+jangle. `flag_jingle_jangle()` and `plot_label_against_content()` stop in that
+case, because thirds of identical values give no cut points:
+
+```{r same-label-flags, error = TRUE}
+flag_jingle_jangle(same_label_pairs)
+```
+
+The full names of the scales are no way out. "Beck Depression Inventory" and
+"Patient Health Questionnaire" differ in the names of authors and in words
+such as "Inventory", not in what they claim to measure, so a difference
+between them says nothing about jingle or jangle. A bank with a few labels
+that differ only a little, such as "Depression" and "Postnatal depression",
+gives many ties: set `label_cuts` by hand there, or use the figure below.
+
+### Coding against wording works for every bank
+
+`plot_overlap_against_wording()` uses the coding where the other figure uses
+the names. Every pair of scales has its own Jaccard index, whatever the scales
+are called, so the figure works for every bank. It is the figure to use for a
+family of scales that all carry one label, such as the depression scales
+above. In a bank whose scales carry different labels it can be drawn as well,
+next to the figure of labels against content: then one figure checks the
+coding and the other the names.
+
+### Reading either figure
+
+- Both mark the pairs in the top third of one measure and the bottom third of
+  the other. If the two measures had nothing to do with each other, about a
+  ninth of the pairs would fall into each marked group by chance.
+- A marked pair is a candidate for a second look, not an error. Two scales
+  can be close in wording because they share a format or a sentence frame,
+  and far apart because one is written for clinicians and the other for
+  patients.
+- The similarity of two labels comes from the same model as the similarity of
+  the items. Models of this kind learn from how words are used, and words
+  for opposites are used in similar places: on one model, "Depression" and
+  "Happiness" came out more similar than "Happiness" and "Meaning". Read the
+  similarity of two labels with that in mind.
+
+The website of the package shows both figures drawn from the example banks
+with a real model, in the
+[gallery](https://cyplessen.github.io/scaleoverlap/articles/gallery.html).
 
 ## Reading the result
 
