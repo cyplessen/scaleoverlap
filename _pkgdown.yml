@@ -51,9 +51,24 @@ reference:
     contents:
       - scaleoverlap-package
 
+# The gallery gets its own entry in the navigation bar, so that the examples
+# of every figure are one click from the home page.
+navbar:
+  structure:
+    left: [intro, reference, gallery, articles, news]
+  components:
+    gallery:
+      text: Gallery
+      href: articles/gallery.html
+
 articles:
-  - title: Articles
-    navbar: ~
+  - title: Check the coding against the wording
+    navbar: Check the coding against the wording
     contents:
       - embedding-check
+      - language-model
+  - title: Examples
+    navbar: Examples
+    contents:
+      - articles/gallery
       - example-banks
