@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,7 +38,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="scaleoverlap-development-version">scaleoverlap (development version)<a class="anchor" aria-label="anchor" href="#scaleoverlap-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="scaleoverlap-020">scaleoverlap 0.2.0<a class="anchor" aria-label="anchor" href="#scaleoverlap-020"></a></h2>
 <ul><li>New: a check of the coding against the wording of the items. <code><a href="../reference/check_embedding.html">check_embedding()</a></code> takes an item bank and one embedding per item and tests whether items coded to the same domain are closer in wording than items coded to different domains (AUC, mean cosine by relation, each scale left out in turn, similarity of wording against the Jaccard index for every pair of scales, coherence of each domain). It is plain R and takes embeddings made with any tool.</li>
 <li>New: <code><a href="../reference/embed_items.html">embed_items()</a></code> makes the embeddings from the <code>item_text</code> of a bank with a sentence-embedding model that runs on the user’s computer, and <code><a href="../reference/embed_labels.html">embed_labels()</a></code> does the same for the names of the constructs. Both need the package reticulate, which is suggested and not imported.</li>
 <li>New: <code><a href="../reference/flag_coding_wording_disagreement.html">flag_coding_wording_disagreement()</a></code> and <code><a href="../reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> set the Jaccard index of every pair of scales against the similarity of their wording and name the pairs on which the two disagree. They read the table <code>scale_pairs</code> of <code><a href="../reference/check_embedding.html">check_embedding()</a></code>, which gained the column <code>cosine_of_means</code>. <code><a href="../reference/find_tertile_cuts.html">find_tertile_cuts()</a></code> returns the cut points both kinds of flag use by default.</li>
@@ -47,6 +47,10 @@
 <li>
 <code><a href="../reference/plot_coverage_radial.html">plot_coverage_radial()</a></code> has a new argument <code>colour_scale_names</code>. With <code>TRUE</code>, the name of each scale is written in the colour of the points on its ring, which helps to tell the rings apart in a figure with many scales. The default is <code>FALSE</code>: names stay black and existing figures do not change.</li>
 <li>The package has a logo: the radial coverage figure in small. It is shown in the README, on the website and on R-universe.</li>
+<li>The example banks <code>depression_update</code> and <code>masculinity</code> were taken out, because their coding still changes while the papers that use them are in preparation. They come back in a later release.</li>
+<li>
+<code>citation("scaleoverlap")</code> gives the DOI of the package on Zenodo.</li>
+<li>The package is published on R-universe: <code>install.packages("scaleoverlap", repos = c("https://cyplessen.r-universe.dev", "https://cloud.r-project.org"))</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="scaleoverlap-010">scaleoverlap 0.1.0<a class="anchor" aria-label="anchor" href="#scaleoverlap-010"></a></h2>

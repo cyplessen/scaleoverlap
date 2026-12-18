@@ -57,9 +57,9 @@ instrument wording.
 - R-universe holds only the latest build. A fixed version is installed
   from a tag (`pak::pak("cyplessen/scaleoverlap@v0.1.0")`), which is
   what the papers repository does.
-- Between releases main carries a development version (0.1.0.9000 since
-  2026-12-18), so that an installed copy of main is not mistaken for the
-  release.
+- Between releases main carries a development version (x.y.z.9000), so
+  that an installed copy of main is not mistaken for a release. After a
+  release, set it on main with the first change that follows.
 - The embedding check was built on the branch `dev` and merged into main
   by fast-forward on 2026-12-18. Keep `dev` and do not rewrite its
   history: its commit 6742ba4 is installed by fixed commit elsewhere.

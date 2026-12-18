@@ -13,14 +13,13 @@ Source:
 Plessen C (2026). *scaleoverlap: Visualise and Quantify Content Overlap
 Between Measurement Scales*.
 [doi:10.5281/zenodo.25098522](https://doi.org/10.5281/zenodo.25098522).
-R package version 0.1.0.9000,
-<https://github.com/cyplessen/scaleoverlap>.
+R package version 0.2.0, <https://github.com/cyplessen/scaleoverlap>.
 
     @Manual{,
       title = {{scaleoverlap}: Visualise and Quantify Content Overlap Between Measurement Scales},
       author = {Constantin Yves Plessen},
       year = {2026},
-      note = {R package version 0.1.0.9000},
+      note = {R package version 0.2.0},
       doi = {10.5281/zenodo.25098522},
       url = {https://github.com/cyplessen/scaleoverlap},
     }
