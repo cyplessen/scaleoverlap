@@ -1,0 +1,189 @@
+---
+title: "Check how much the overlap depends on your choices"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Check how much the overlap depends on your choices}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 7,
+  dpi = 96
+)
+```
+
+A number such as "the mean overlap of these scales is 0.28" rests on
+choices that could reasonably have gone another way:
+
+* **Granularity**: when do two items count as the same content? Strict
+  codes, symptom domains and broad themes give very different numbers.
+* **Coder**: two raters, their consensus or a language model code the
+  same items differently.
+* **Compound items**: does an item that touches several domains cover
+  each of them, or only the domains it is specifically about
+  (`direct_only`)?
+* **Scales**: which scales are in the set, and does the result hang on one
+  of them?
+* **Metric**: the Jaccard index or one of four alternatives.
+* **Summary**: the mean over the pairs of scales or the median.
+
+This article shows how to make these choices visible: first the metric
+alone, then one choice at a time, then all choices crossed (a multiverse)
+with a specification curve.
+
+```{r setup}
+library(scaleoverlap)
+bank <- example_item_bank("depression")
+```
+
+## Five overlap metrics
+
+The Jaccard index is the default everywhere in the package. Every function
+that computes overlap from the coding also takes `metric`: `overlap_pairs()`,
+`overlap_matrix()`, `summarise_overlap()` and `summarise_scales()`.
+`jaccard_pairs()` and `jaccard_matrix()` stay as the short names of the
+default.
+
+```{r metrics}
+metrics <- c("jaccard", "dice", "overlap_coefficient", "weighted_jaccard", "chance_z")
+for (metric in metrics) {
+  overview <- summarise_overlap(bank, metric = metric)
+  cat(
+    format(metric, width = 20),
+    "mean", format(round(overview[[paste0("mean_", metric)]], 2), nsmall = 2), "\n"
+  )
+}
+```
+
+What they measure, for two scales A and B with *a* and *b* domains, *s* of
+them shared, in a bank of *N* domains:
+
+| Metric | Formula | Reads as |
+|---|---|---|
+| `jaccard` | *s* / (*a* + *b* − *s*) | share of all content of the two scales that both cover |
+| `dice` | 2*s* / (*a* + *b*) | share of the average scale's content that both cover |
+| `overlap_coefficient` | *s* / min(*a*, *b*) | share of the smaller scale's content that the larger covers too |
+| `weighted_jaccard` | Σ min / Σ max of the item shares per domain | as Jaccard, but a domain counts by the share of items a scale spends on it |
+| `chance_z` | (*s* − *ab*/*N*) / SD | shared domains above chance, in standard deviations |
+
+Two things to keep in mind when comparing them:
+
+* **The Dice coefficient is a fixed function of the Jaccard index**,
+  2*J* / (1 + *J*). It is always at least as large and puts the pairs in
+  exactly the same order, so every result that rests on ranks is the same
+  with both. It is offered because some fields report it.
+* **The metrics are on different scales.** Dice and the overlap
+  coefficient are never smaller than the Jaccard index of the same pair,
+  and the chance-corrected z is not bounded at all. A higher value under
+  another metric is not a sign that the overlap is higher; compare values
+  within one metric and ranks across metrics.
+
+```{r dice}
+pairs_jaccard <- overlap_pairs(bank, metric = "jaccard")
+pairs_dice <- overlap_pairs(bank, metric = "dice")
+cor(pairs_jaccard$jaccard, pairs_dice$dice, method = "spearman")
+```
+
+## One choice at a time
+
+`multiverse_overlap()` takes the values of each choice, crosses them and
+computes the overlap under every combination (a specification). The first
+value of every choice is the main specification. `summarise_sensitivity()`
+keeps the main specification and the specifications that change one
+choice only: the classic sensitivity analysis.
+
+Here each scale is left out in turn, compound items are counted with and
+without their indirect domains, and three metrics and both summaries are
+used.
+
+```{r multiverse}
+scales <- levels(bank$scale)
+scale_sets <- list(all = scales)
+for (scale in scales) {
+  scale_sets[[paste("without", scale)]] <- setdiff(scales, scale)
+}
+
+multiverse <- multiverse_overlap(
+  codings = bank,
+  scale_sets = scale_sets,
+  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
+  direct_only = c(FALSE, TRUE),
+  aggregation = c("mean", "median")
+)
+nrow(multiverse$specifications)
+
+sensitivity <- summarise_sensitivity(multiverse)
+sensitivity[, c("changed", "changed_to", "overlap")]
+```
+
+The result has two tables. `specifications` has one row per specification
+with its choices and its summary; `pairs` has the value of every pair of
+scales under every specification, linked by `specification_id`, so that
+every number can be traced.
+
+## Several codings
+
+Granularity and coder come in as banks: a list of granularity levels, each
+a list of coders, each an item bank of the same items. A coder does not
+need a bank at every level. Here a second coder is made up (all items on
+fatigue moved to energy loss), and a coarser level groups the sleep
+symptoms into one theme.
+
+```{r codings}
+second_coder <- bank
+second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
+
+theme_bank <- bank
+sleep_domains <- c("Early insomnia", "Middle insomnia", "Late insomnia", "Hypersomnia")
+theme_bank$domain[theme_bank$domain %in% sleep_domains] <- "Sleep"
+
+codings <- list(
+  domain = list(first = bank, second = second_coder),
+  theme = list(first = theme_bank)
+)
+
+multiverse <- multiverse_overlap(
+  codings = codings,
+  scale_sets = scale_sets,
+  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
+  direct_only = c(FALSE, TRUE),
+  aggregation = c("mean", "median")
+)
+nrow(multiverse$specifications)
+```
+
+## The specification curve
+
+`plot_specification_curve()` sorts the specifications of one metric from
+the lowest to the highest overlap and shows underneath which choices made
+each of them. A choice whose squares gather at one end of the curve moves
+the result; a choice whose squares are spread along the curve does not.
+
+```{r curve}
+plot_specification_curve(multiverse, metric = "jaccard")
+```
+
+A threshold set in advance (`threshold`) is drawn as a dashed line, and the
+subtitle then says how many specifications lie below it. Set it before
+looking at the curve: a threshold chosen after seeing the curve is one more
+choice that could have gone another way.
+
+## Pairs that stay on top
+
+A robust finding about pairs is a pair that stays among the most (or
+least) overlapping pairs under every specification.
+`summarise_pair_stability()` ranks the pairs within each specification and
+counts how often each pair is in the top or bottom tenth. Ranks are
+compared, not values, so all metrics are pooled; ranks are compared within
+one set of scales only (by default the set of the main specification).
+
+```{r stability}
+stability <- summarise_pair_stability(multiverse)
+head(stability)
+tail(stability)
+```

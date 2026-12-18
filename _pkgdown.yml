@@ -19,9 +19,20 @@ reference:
       - coverage_matrix
       - jaccard_pairs
       - jaccard_matrix
+      - overlap_pairs
+      - overlap_matrix
       - summarise_overlap
       - summarise_scales
       - summarise_domains
+  - title: How much the overlap depends on the choices
+    desc: >
+      Vary the coding, the coder, the scales, the metric and the summary, one
+      at a time or all crossed (a multiverse).
+    contents:
+      - multiverse_overlap
+      - summarise_sensitivity
+      - summarise_pair_stability
+      - plot_specification_curve
   - title: Figures
     contents:
       - plot_coverage_radial
@@ -62,6 +73,10 @@ navbar:
       href: articles/gallery.html
 
 articles:
+  - title: Check the overlap
+    navbar: Check the overlap
+    contents:
+      - multiverse
   - title: Check the coding against the wording
     navbar: Check the coding against the wording
     contents:

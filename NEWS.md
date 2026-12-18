@@ -1,5 +1,24 @@
 # scaleoverlap (development version)
 
+* New: a choice of overlap metric. `overlap_pairs()` and `overlap_matrix()`
+  compute the overlap of every pair of scales with the Jaccard index
+  (default), the Dice coefficient, the overlap coefficient, an item-weighted
+  Jaccard index or a chance-corrected z. `summarise_overlap()` and
+  `summarise_scales()` gained the argument `metric`; their columns are named
+  after it (`mean_dice`, ...). With the default every function gives exactly
+  what it gave before; `jaccard_pairs()` and `jaccard_matrix()` stay as the
+  short names of the default.
+* New: a multiverse of content overlap. `multiverse_overlap()` crosses
+  coding granularity, coder, set of scales, how compound items count,
+  metric and the summary over pairs, and returns one row per specification
+  and one per pair and specification. `summarise_sensitivity()` keeps the
+  specifications that change one choice at a time,
+  `summarise_pair_stability()` counts how often each pair of scales is
+  among the most or least overlapping, and `plot_specification_curve()`
+  draws the specification curve with the choices underneath.
+* New article, `vignette("multiverse")`: the five metrics, one choice at a
+  time, several codings, the specification curve and the stable pairs.
+
 * New article, `vignette("language-model")`: what the sentence-embedding
   model is, how R runs it through reticulate, what the first call downloads
   and where it is stored, how to choose a model, use a Python of one's own or
