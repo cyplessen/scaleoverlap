@@ -2,6 +2,7 @@
 
 export(as_item_bank)
 export(check_embedding)
+export(compare_codings)
 export(coverage_matrix)
 export(coverage_table)
 export(embed_items)

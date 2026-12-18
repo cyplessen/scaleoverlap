@@ -26,8 +26,9 @@ reference:
       - summarise_domains
   - title: How much the overlap depends on the choices
     desc: >
-      Vary the coding, the coder, the metric and the summary for one set of
-      scales, one at a time or all crossed (a multiverse).
+      Vary the granularity of the coding, the coverage of compound items, the
+      metric and the summary for one set of scales, one at a time or all
+      crossed (a multiverse), and check how well coders agree.
     contents:
       - multiverse_overlap
       - summarise_multiverse
@@ -35,6 +36,7 @@ reference:
       - summarise_pair_stability
       - plot_specification_curve
       - plot_multiverse_summary
+      - compare_codings
   - title: Figures
     contents:
       - plot_coverage_radial
