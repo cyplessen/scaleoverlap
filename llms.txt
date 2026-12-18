@@ -180,6 +180,70 @@ others](reference/figures/wellbeing_scale_overlap.png)
 
 Overlap of each wellbeing scale with the others
 
+## Check the coding against the wording
+
+Content coding is a judgement. A sentence-embedding model reads the same
+items without knowing the coding and gives every item a vector; items
+with similar wording get similar vectors. If the coding follows what the
+items say, two items coded to the same domain should be closer in
+wording than two items coded to different domains.
+[`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)
+tests this for all pairs of items from different scales.
+
+``` r
+
+# A bank whose item_text holds the wording of the items
+bank <- read_item_bank("my_items.csv")
+
+embeddings <- embed_items(bank)             # runs a language model on your computer
+check <- check_embedding(bank, embeddings)
+
+check$overview     # AUC: 0.5 means the wording says nothing about the coding, 1 is full agreement
+check$similarity   # mean similarity of pairs of items in the same and in different domains
+check$scale_pairs  # similarity of wording of every pair of scales, next to their Jaccard index
+
+# Coded overlap against wording similarity, one point per pair of scales;
+# the pairs on which the two disagree are named
+plot_overlap_against_wording(check$scale_pairs)
+```
+
+The article [Check the coding against the
+wording](https://cyplessen.github.io/scaleoverlap/articles/embedding-check.html)
+([`vignette("embedding-check")`](https://cyplessen.github.io/scaleoverlap/articles/embedding-check.md))
+shows the workflow as a diagram and works through every step.
+
+[`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+needs the R package reticulate, which sets up Python and downloads the
+model on first use. The wording stays on your computer.
+[`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)
+itself is plain R and takes embeddings made with any tool: a matrix with
+one row per item and the item ids as row names. The example banks hold
+short content labels and not the wording of the items, so they show how
+the functions are used but are no test of their coding.
+
+The same embeddings show whether scales with similar names ask similar
+things.
+[`label_content_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/label_content_pairs.md)
+compares, for every pair of scales, how similar their labels are (the
+`construct` column) and how similar their items are.
+[`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md)
+draws both after Figure 4 of Wulff and Mata (2025): a pair with similar
+labels and dissimilar content is a candidate for a jingle, a pair with
+dissimilar labels and similar content a candidate for a jangle. This
+figure needs scales with different labels. Where all scales of a bank
+carry the same label,
+[`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md)
+above is the figure to use.
+
+``` r
+
+label_embeddings <- embed_labels(bank)
+pairs <- label_content_pairs(bank, embeddings, label_embeddings)
+
+flag_jingle_jangle(pairs)
+plot_label_against_content(pairs)
+```
+
 ## Functions
 
 | Step | Functions |
@@ -188,6 +252,7 @@ Overlap of each wellbeing scale with the others
 | Quantify | [`coverage_table()`](https://cyplessen.github.io/scaleoverlap/reference/coverage_table.md), [`coverage_matrix()`](https://cyplessen.github.io/scaleoverlap/reference/coverage_matrix.md), [`jaccard_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/jaccard_pairs.md), [`jaccard_matrix()`](https://cyplessen.github.io/scaleoverlap/reference/jaccard_matrix.md) |
 | Summarise | [`summarise_overlap()`](https://cyplessen.github.io/scaleoverlap/reference/summarise_overlap.md), [`summarise_scales()`](https://cyplessen.github.io/scaleoverlap/reference/summarise_scales.md), [`summarise_domains()`](https://cyplessen.github.io/scaleoverlap/reference/summarise_domains.md) |
 | Draw | [`plot_coverage_radial()`](https://cyplessen.github.io/scaleoverlap/reference/plot_coverage_radial.md), [`plot_coverage_matrix()`](https://cyplessen.github.io/scaleoverlap/reference/plot_coverage_matrix.md), [`plot_jaccard_heatmap()`](https://cyplessen.github.io/scaleoverlap/reference/plot_jaccard_heatmap.md), [`plot_scale_overlap()`](https://cyplessen.github.io/scaleoverlap/reference/plot_scale_overlap.md), [`highlight_scales()`](https://cyplessen.github.io/scaleoverlap/reference/highlight_scales.md) |
+| Check the coding | [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md), [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md), [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md), [`flag_coding_wording_disagreement()`](https://cyplessen.github.io/scaleoverlap/reference/flag_coding_wording_disagreement.md), [`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md), [`label_content_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/label_content_pairs.md), [`flag_jingle_jangle()`](https://cyplessen.github.io/scaleoverlap/reference/flag_jingle_jangle.md), [`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md), [`find_tertile_cuts()`](https://cyplessen.github.io/scaleoverlap/reference/find_tertile_cuts.md) |
 | App | [`run_overlap_app()`](https://cyplessen.github.io/scaleoverlap/reference/run_overlap_app.md) |
 
 ## About the example data
@@ -212,11 +277,19 @@ points to the latest version; each version also has its own DOI on
 Zenodo (0.1.0:
 [10.5281/zenodo.25098523](https://doi.org/10.5281/zenodo.25098523)).
 
-## Reference
+## References
 
 Fried, E. I. (2017). The 52 symptoms of major depression: Lack of
 content overlap among seven common depression scales. *Journal of
 Affective Disorders, 208*, 191-197.
+
+Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings
+using Siamese BERT-networks. *Proceedings of EMNLP-IJCNLP 2019*,
+3980-3990. <https://doi.org/10.18653/v1/D19-1410>
+
+Wulff, D. U., & Mata, R. (2025). Semantic embeddings reveal and address
+taxonomic incommensurability in psychological measurement. *Nature Human
+Behaviour, 9*(5), 944-954. <https://doi.org/10.1038/s41562-024-02089-y>
 
 # Package index
 
@@ -265,6 +338,32 @@ Read, build and load the one data structure of the package.
 - [`suggest_matrix_height()`](https://cyplessen.github.io/scaleoverlap/reference/suggest_matrix_height.md)
   : Height that suits a coverage matrix
 
+## Check the coding against the wording
+
+Compare the coding with a sentence-embedding model that reads the
+wording of the items without knowing the coding.
+
+- [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+  : Turn the wording of the items into embeddings
+- [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md)
+  : Turn the labels of the scales into embeddings
+- [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)
+  : Check a coding against the semantic similarity of the item wording
+- [`flag_coding_wording_disagreement()`](https://cyplessen.github.io/scaleoverlap/reference/flag_coding_wording_disagreement.md)
+  : Mark the pairs of scales on which coding and wording disagree
+- [`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md)
+  : Draw coded overlap against wording similarity for every pair of
+  scales
+- [`find_tertile_cuts()`](https://cyplessen.github.io/scaleoverlap/reference/find_tertile_cuts.md)
+  : Find the cut points that split the pairs of scales into thirds
+- [`label_content_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/label_content_pairs.md)
+  : Compare the labels of scales with the content of their items
+- [`flag_jingle_jangle()`](https://cyplessen.github.io/scaleoverlap/reference/flag_jingle_jangle.md)
+  : Mark the pairs of scales whose labels and content disagree
+- [`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md)
+  : Draw label similarity against content similarity for every pair of
+  scales
+
 ## App
 
 - [`run_overlap_app()`](https://cyplessen.github.io/scaleoverlap/reference/run_overlap_app.md)
@@ -280,5 +379,7 @@ Read, build and load the one data structure of the package.
 
 ### Articles
 
+- [Check the coding against the
+  wording](https://cyplessen.github.io/scaleoverlap/articles/embedding-check.md):
 - [The example item
   banks](https://cyplessen.github.io/scaleoverlap/articles/example-banks.md):

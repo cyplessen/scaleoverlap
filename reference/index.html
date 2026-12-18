@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,8 @@
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/example-banks.html">The example item banks</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="../articles/example-banks.html">The example item banks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -181,6 +182,78 @@
 
         </dt>
         <dd>Height that suits a coverage matrix</dd>
+      </dl></div><div class="section level2">
+      <h2 id="check-the-coding-against-the-wording">Check the coding against the wording<a class="anchor" aria-label="anchor" href="#check-the-coding-against-the-wording"></a></h2>
+
+      <div class="section-desc"><p>Compare the coding with a sentence-embedding model that reads the wording of the items without knowing the coding.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="embed_items.html">embed_items()</a></code>
+
+        </dt>
+        <dd>Turn the wording of the items into embeddings</dd>
+
+        <dt>
+
+          <code><a href="embed_labels.html">embed_labels()</a></code>
+
+        </dt>
+        <dd>Turn the labels of the scales into embeddings</dd>
+
+        <dt>
+
+          <code><a href="check_embedding.html">check_embedding()</a></code>
+
+        </dt>
+        <dd>Check a coding against the semantic similarity of the item wording</dd>
+
+        <dt>
+
+          <code><a href="flag_coding_wording_disagreement.html">flag_coding_wording_disagreement()</a></code>
+
+        </dt>
+        <dd>Mark the pairs of scales on which coding and wording disagree</dd>
+
+        <dt>
+
+          <code><a href="plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>
+
+        </dt>
+        <dd>Draw coded overlap against wording similarity for every pair of scales</dd>
+
+        <dt>
+
+          <code><a href="find_tertile_cuts.html">find_tertile_cuts()</a></code>
+
+        </dt>
+        <dd>Find the cut points that split the pairs of scales into thirds</dd>
+
+        <dt>
+
+          <code><a href="label_content_pairs.html">label_content_pairs()</a></code>
+
+        </dt>
+        <dd>Compare the labels of scales with the content of their items</dd>
+
+        <dt>
+
+          <code><a href="flag_jingle_jangle.html">flag_jingle_jangle()</a></code>
+
+        </dt>
+        <dd>Mark the pairs of scales whose labels and content disagree</dd>
+
+        <dt>
+
+          <code><a href="plot_label_against_content.html">plot_label_against_content()</a></code>
+
+        </dt>
+        <dd>Draw label similarity against content similarity for every pair of scales</dd>
       </dl></div><div class="section level2">
       <h2 id="app">App<a class="anchor" aria-label="anchor" href="#app"></a></h2>
 

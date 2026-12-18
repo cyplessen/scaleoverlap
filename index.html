@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Visualise and Quantify Content Overlap Between Measurement Scales">
-<meta name="description" content="Scales that claim to measure the same construct often ask about different things. scaleoverlap takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap (Jaccard index), and draws the result. It works for any construct: depression, anxiety, wellbeing or anything else that can be coded item by item. A shiny app gives access to the same functions without writing code. The approach follows the content analysis of depression scales by Fried (2017) &lt;doi:10.1016/j.jad.2016.10.019&gt;.">
-<meta property="og:description" content="Scales that claim to measure the same construct often ask about different things. scaleoverlap takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap (Jaccard index), and draws the result. It works for any construct: depression, anxiety, wellbeing or anything else that can be coded item by item. A shiny app gives access to the same functions without writing code. The approach follows the content analysis of depression scales by Fried (2017) &lt;doi:10.1016/j.jad.2016.10.019&gt;.">
+<meta name="description" content="Scales that claim to measure the same construct often ask about different things. scaleoverlap takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap (Jaccard index), and draws the result. It works for any construct: depression, anxiety, wellbeing or anything else that can be coded item by item. A shiny app gives access to the same functions without writing code. The approach follows the content analysis of depression scales by Fried (2017) &lt;doi:10.1016/j.jad.2016.10.019&gt;. An optional check holds the coding against the wording of the items: a sentence-embedding model, run on the users computer through reticulate', turns every item into a vector, and the package tests whether items coded to the same domain are closer in wording than items coded to different domains, following Wulff and Mata (2025) &lt;doi:10.1038/s41562-024-02089-y&gt;.">
+<meta property="og:description" content="Scales that claim to measure the same construct often ask about different things. scaleoverlap takes an item bank in which every item is coded to one or more content domains, computes which scale covers which domain and how strongly the scales overlap (Jaccard index), and draws the result. It works for any construct: depression, anxiety, wellbeing or anything else that can be coded item by item. A shiny app gives access to the same functions without writing code. The approach follows the content analysis of depression scales by Fried (2017) &lt;doi:10.1016/j.jad.2016.10.019&gt;. An optional check holds the coding against the wording of the items: a sentence-embedding model, run on the users computer through reticulate', turns every item into a vector, and the package tests whether items coded to the same domain are closer in wording than items coded to different domains, following Wulff and Mata (2025) &lt;doi:10.1038/s41562-024-02089-y&gt;.">
 <meta property="og:image" content="https://cyplessen.github.io/scaleoverlap/logo.png">
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
+<li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -175,6 +176,34 @@
 </div>
 </div>
 <div class="section level2">
+<h2 id="check-the-coding-against-the-wording">Check the coding against the wording<a class="anchor" aria-label="anchor" href="#check-the-coding-against-the-wording"></a>
+</h2>
+<p>Content coding is a judgement. A sentence-embedding model reads the same items without knowing the coding and gives every item a vector; items with similar wording get similar vectors. If the coding follows what the items say, two items coded to the same domain should be closer in wording than two items coded to different domains. <code><a href="reference/check_embedding.html">check_embedding()</a></code> tests this for all pairs of items from different scales.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># A bank whose item_text holds the wording of the items</span></span>
+<span><span class="va">bank</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_item_bank.html">read_item_bank</a></span><span class="op">(</span><span class="st">"my_items.csv"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/embed_items.html">embed_items</a></span><span class="op">(</span><span class="va">bank</span><span class="op">)</span>             <span class="co"># runs a language model on your computer</span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/check_embedding.html">check_embedding</a></span><span class="op">(</span><span class="va">bank</span>, <span class="va">embeddings</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">check</span><span class="op">$</span><span class="va">overview</span>     <span class="co"># AUC: 0.5 means the wording says nothing about the coding, 1 is full agreement</span></span>
+<span><span class="va">check</span><span class="op">$</span><span class="va">similarity</span>   <span class="co"># mean similarity of pairs of items in the same and in different domains</span></span>
+<span><span class="va">check</span><span class="op">$</span><span class="va">scale_pairs</span>  <span class="co"># similarity of wording of every pair of scales, next to their Jaccard index</span></span>
+<span></span>
+<span><span class="co"># Coded overlap against wording similarity, one point per pair of scales;</span></span>
+<span><span class="co"># the pairs on which the two disagree are named</span></span>
+<span><span class="fu"><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">scale_pairs</span><span class="op">)</span></span></code></pre></div>
+<p>The article <a href="https://cyplessen.github.io/scaleoverlap/articles/embedding-check.html">Check the coding against the wording</a> (<code><a href="articles/embedding-check.html">vignette("embedding-check")</a></code>) shows the workflow as a diagram and works through every step.</p>
+<p><code><a href="reference/embed_items.html">embed_items()</a></code> needs the R package reticulate, which sets up Python and downloads the model on first use. The wording stays on your computer. <code><a href="reference/check_embedding.html">check_embedding()</a></code> itself is plain R and takes embeddings made with any tool: a matrix with one row per item and the item ids as row names. The example banks hold short content labels and not the wording of the items, so they show how the functions are used but are no test of their coding.</p>
+<p>The same embeddings show whether scales with similar names ask similar things. <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code> compares, for every pair of scales, how similar their labels are (the <code>construct</code> column) and how similar their items are. <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code> draws both after Figure 4 of Wulff and Mata (2025): a pair with similar labels and dissimilar content is a candidate for a jingle, a pair with dissimilar labels and similar content a candidate for a jangle. This figure needs scales with different labels. Where all scales of a bank carry the same label, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code> above is the figure to use.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">label_embeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/embed_labels.html">embed_labels</a></span><span class="op">(</span><span class="va">bank</span><span class="op">)</span></span>
+<span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/label_content_pairs.html">label_content_pairs</a></span><span class="op">(</span><span class="va">bank</span>, <span class="va">embeddings</span>, <span class="va">label_embeddings</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/flag_jingle_jangle.html">flag_jingle_jangle</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/plot_label_against_content.html">plot_label_against_content</a></span><span class="op">(</span><span class="va">pairs</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
 <table class="table">
@@ -212,6 +241,12 @@
 </td>
 </tr>
 <tr>
+<td>Check the coding</td>
+<td>
+<code><a href="reference/embed_items.html">embed_items()</a></code>, <code><a href="reference/embed_labels.html">embed_labels()</a></code>, <code><a href="reference/check_embedding.html">check_embedding()</a></code>, <code><a href="reference/flag_coding_wording_disagreement.html">flag_coding_wording_disagreement()</a></code>, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>, <code><a href="reference/label_content_pairs.html">label_content_pairs()</a></code>, <code><a href="reference/flag_jingle_jangle.html">flag_jingle_jangle()</a></code>, <code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code>, <code><a href="reference/find_tertile_cuts.html">find_tertile_cuts()</a></code>
+</td>
+</tr>
+<tr>
 <td>App</td>
 <td><code><a href="reference/run_overlap_app.html">run_overlap_app()</a></code></td>
 </tr>
@@ -233,9 +268,11 @@
 <p><code>citation("scaleoverlap")</code> gives the same in R. The DOI above always points to the latest version; each version also has its own DOI on Zenodo (0.1.0: <a href="https://doi.org/10.5281/zenodo.25098523" class="external-link">10.5281/zenodo.25098523</a>).</p>
 </div>
 <div class="section level2">
-<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Fried, E. I. (2017). The 52 symptoms of major depression: Lack of content overlap among seven common depression scales. <em>Journal of Affective Disorders, 208</em>, 191-197.</p>
+<p>Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. <em>Proceedings of EMNLP-IJCNLP 2019</em>, 3980-3990. <a href="https://doi.org/10.18653/v1/D19-1410" class="external-link uri">https://doi.org/10.18653/v1/D19-1410</a></p>
+<p>Wulff, D. U., &amp; Mata, R. (2025). Semantic embeddings reveal and address taxonomic incommensurability in psychological measurement. <em>Nature Human Behaviour, 9</em>(5), 944-954. <a href="https://doi.org/10.1038/s41562-024-02089-y" class="external-link uri">https://doi.org/10.1038/s41562-024-02089-y</a></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

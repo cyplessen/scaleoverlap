@@ -45,6 +45,32 @@ Read, build and load the one data structure of the package.
 - [`suggest_matrix_height()`](https://cyplessen.github.io/scaleoverlap/reference/suggest_matrix_height.md)
   : Height that suits a coverage matrix
 
+## Check the coding against the wording
+
+Compare the coding with a sentence-embedding model that reads the
+wording of the items without knowing the coding.
+
+- [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+  : Turn the wording of the items into embeddings
+- [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md)
+  : Turn the labels of the scales into embeddings
+- [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)
+  : Check a coding against the semantic similarity of the item wording
+- [`flag_coding_wording_disagreement()`](https://cyplessen.github.io/scaleoverlap/reference/flag_coding_wording_disagreement.md)
+  : Mark the pairs of scales on which coding and wording disagree
+- [`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md)
+  : Draw coded overlap against wording similarity for every pair of
+  scales
+- [`find_tertile_cuts()`](https://cyplessen.github.io/scaleoverlap/reference/find_tertile_cuts.md)
+  : Find the cut points that split the pairs of scales into thirds
+- [`label_content_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/label_content_pairs.md)
+  : Compare the labels of scales with the content of their items
+- [`flag_jingle_jangle()`](https://cyplessen.github.io/scaleoverlap/reference/flag_jingle_jangle.md)
+  : Mark the pairs of scales whose labels and content disagree
+- [`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md)
+  : Draw label similarity against content similarity for every pair of
+  scales
+
 ## App
 
 - [`run_overlap_app()`](https://cyplessen.github.io/scaleoverlap/reference/run_overlap_app.md)

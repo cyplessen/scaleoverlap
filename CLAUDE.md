@@ -57,6 +57,12 @@ instrument wording.
 - R-universe holds only the latest build. A fixed version is installed
   from a tag (`pak::pak("cyplessen/scaleoverlap@v0.1.0")`), which is
   what the papers repository does.
+- Between releases main carries a development version (0.1.0.9000 since
+  2026-12-18), so that an installed copy of main is not mistaken for the
+  release.
+- The embedding check was built on the branch `dev` and merged into main
+  by fast-forward on 2026-12-18. Keep `dev` and do not rewrite its
+  history: its commit 6742ba4 is installed by fixed commit elsewhere.
 - `cran-comments.md` and the list below stay for a later CRAN
   submission.
 
@@ -102,7 +108,11 @@ and `R CMD build` / `R CMD check` directly, or install devtools.
 
 What changed when the code first ran:
 
-- `stats` was dropped from Imports (never used).
+- `stats` was dropped from Imports (never used). It is back since the
+  embedding check, which uses
+  [`stats::cor()`](https://rdrr.io/r/stats/cor.html),
+  [`stats::median()`](https://rdrr.io/r/stats/median.html) and
+  [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html).
 - Radial plot: the limits follow where each label ends instead of the
   longest label on all sides, and the wedge padding went from 0.03 to
   0.05.
@@ -130,7 +140,16 @@ without).
   never drawn in a series colour. One exception, off by default (Yves
   agreed 2026-12-15): `plot_coverage_radial(colour_scale_names = TRUE)`
   writes each scale name in the colour of its ring, because with many
-  rings the names are hard to match to their rings by position.
+  rings the names are hard to match to their rings by position. The two
+  figures of the embedding check
+  ([`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md),
+  [`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md))
+  keep the rule: the headings of their lists are black and carry a small
+  key (a short line, a point) in the colour of their pairs.
+- The two figures of the embedding check do not take their colours from
+  the palette. They use two colours of the cividis palette, as Figure 4
+  of Wulff and Mata (2025) does, and share them so that the two figures
+  belong together.
 - The palette in `R/plot_helpers.R` has twenty colours in a fixed order
   and is never recycled; past twenty groups colour is switched off. The
   first eight are the original ones and must not change. Yves decided
@@ -153,6 +172,36 @@ without).
 - `R/coverage.R`, `R/jaccard.R`, `R/summaries.R`: the numbers.
 - `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme,
   ordering.
+- `R/embedding_check.R`:
+  [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md),
+  the check of the coding against the wording of the items. Plain R: it
+  takes a matrix of embeddings.
+- `R/embed_items.R`:
+  [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+  and
+  [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md),
+  which make the embeddings. `embed_text()` in that file is the only
+  function that calls Python (reticulate and the Python library
+  sentence-transformers). reticulate is in Suggests. The tests replace
+  `embed_text()` with a made-up model; the one test with the real model
+  runs only with `SCALEOVERLAP_TEST_MODEL=true`, so the check workflow
+  needs no Python. Yves agreed on 2026-12-18 to reticulate (\>= 1.41.0)
+  in Suggests and to `stats` back in Imports.
+- `R/overlap_wording.R`, `R/plot_overlap_against_wording.R`: the Jaccard
+  index of every pair of scales against the similarity of their wording
+  (the table `scale_pairs` of
+  [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)),
+  for banks in which all scales carry the same label. Written for a
+  paper and kept the same as its figure
+  (`paper/overlap_wording_figure.R` in the papers repository): a change
+  to one is made in the other too.
+- `R/label_content.R`, `R/plot_label_against_content.R`: label
+  similarity against content similarity of every pair of scales, after
+  Figure 4 of Wulff and Mata (2025). The figure was written for the
+  papers and is kept the same as theirs (`paper/embedding_figure.R` in
+  the papers repository). It follows the original and so does not look
+  like the other figures: two axes in the middle, a list of names on
+  each side (see Conventions for its colours).
 - `R/app.R`: the Shiny app. It only calls exported functions.
 - `inst/extdata/*.csv`: the example item banks, also the input format
   examples. Three banks: depression, depression_llm, wellbeing. The
@@ -161,9 +210,14 @@ without).
   because CRAN archives every version for good and their coding still
   changes. They live in the papers repository and come back in a later
   release once a paper is out.
-- `vignettes/`: “Get started” (`scaleoverlap.Rmd`) and “The example item
+- `vignettes/`: “Get started” (`scaleoverlap.Rmd`), “Check the coding
+  against the wording” (`embedding-check.Rmd`) and “The example item
   banks” (`example-banks.Rmd`, what each bank holds and how it was
   coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).
+  The embedding article runs on made-up vectors, because the example
+  banks hold no wording and the check must build without Python; its
+  workflow diagram is drawn with ggplot2 inside the article, so it needs
+  no picture file.
 - `_pkgdown.yml`, `.github/workflows/pkgdown.yaml`: the website,
   published to the branch gh-pages. GitHub Pages must be switched on
   (source: gh-pages) once the repo is public.

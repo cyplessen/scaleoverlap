@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scaleoverlap</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,8 @@
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/embedding-check.html">Check the coding against the wording</a></li>
+    <li><a class="dropdown-item" href="articles/example-banks.html">The example item banks</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -60,6 +61,8 @@
 <ul><li>Yves decided on 2026-12-15 not to submit to CRAN for now, because he does not want the maintenance deadlines that come with it. The package is published on R-universe instead: <a href="https://cyplessen.r-universe.dev/scaleoverlap" class="external-link uri">https://cyplessen.r-universe.dev/scaleoverlap</a>.</li>
 <li>The registry is the repository <code>cyplessen/cyplessen.r-universe.dev</code> (<code>packages.json</code>). It lists this repository without a branch, so R-universe builds the default branch about once an hour. What is on main is what users install: keep main in a state that passes <code>R CMD check</code>.</li>
 <li>R-universe holds only the latest build. A fixed version is installed from a tag (<code>pak::pak("cyplessen/scaleoverlap@v0.1.0")</code>), which is what the papers repository does.</li>
+<li>Between releases main carries a development version (0.1.0.9000 since 2026-12-18), so that an installed copy of main is not mistaken for the release.</li>
+<li>The embedding check was built on the branch <code>dev</code> and merged into main by fast-forward on 2026-12-18. Keep <code>dev</code> and do not rewrite its history: its commit 6742ba4 is installed by fixed commit elsewhere.</li>
 <li>
 <code>cran-comments.md</code> and the list below stay for a later CRAN submission.</li>
 </ul></div>
@@ -82,7 +85,7 @@
 </ul><p>devtools, usethis, rcmdcheck and pandoc are not installed on this Mac. Use <code><a href="https://roxygen2.r-lib.org/reference/roxygenize.html" class="external-link">roxygen2::roxygenise()</a></code>, <code><a href="https://testthat.r-lib.org/reference/test_package.html" class="external-link">testthat::test_local()</a></code> and <code>R CMD build</code> / <code>R CMD check</code> directly, or install devtools.</p>
 <p>What changed when the code first ran:</p>
 <ul><li>
-<code>stats</code> was dropped from Imports (never used).</li>
+<code>stats</code> was dropped from Imports (never used). It is back since the embedding check, which uses <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">stats::cor()</a></code>, <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">stats::median()</a></code> and <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>.</li>
 <li>Radial plot: the limits follow where each label ends instead of the longest label on all sides, and the wedge padding went from 0.03 to 0.05.</li>
 <li>
 <code>theme_overlap()</code> stacks two legends instead of placing them side by side (the right one was cut off in the wellbeing matrix).</li>
@@ -95,7 +98,8 @@
 <li>snake_case everywhere. Functions are verbs.</li>
 <li>Comments say why, not what. Every analytic fork is marked with “Fork:” and names the alternative.</li>
 <li>One function, one job; no hidden globals. Every function testable on the toy bank.</li>
-<li>Figures: never bar charts. Our World in Data style: direct labels, hairline gridlines, title / subtitle / caption hierarchy. Text is never drawn in a series colour. One exception, off by default (Yves agreed 2026-12-15): <code>plot_coverage_radial(colour_scale_names = TRUE)</code> writes each scale name in the colour of its ring, because with many rings the names are hard to match to their rings by position.</li>
+<li>Figures: never bar charts. Our World in Data style: direct labels, hairline gridlines, title / subtitle / caption hierarchy. Text is never drawn in a series colour. One exception, off by default (Yves agreed 2026-12-15): <code>plot_coverage_radial(colour_scale_names = TRUE)</code> writes each scale name in the colour of its ring, because with many rings the names are hard to match to their rings by position. The two figures of the embedding check (<code><a href="reference/plot_label_against_content.html">plot_label_against_content()</a></code>, <code><a href="reference/plot_overlap_against_wording.html">plot_overlap_against_wording()</a></code>) keep the rule: the headings of their lists are black and carry a small key (a short line, a point) in the colour of their pairs.</li>
+<li>The two figures of the embedding check do not take their colours from the palette. They use two colours of the cividis palette, as Figure 4 of Wulff and Mata (2025) does, and share them so that the two figures belong together.</li>
 <li>The palette in <code>R/plot_helpers.R</code> has twenty colours in a fixed order and is never recycled; past twenty groups colour is switched off. The first eight are the original ones and must not change. Yves decided this on 2026-12-02 (nine masculinity scales in one colour looked bad), reversing his decision of the day before against a longer palette. The twelve added colours lean towards purple and magenta, because that is where room was left; several other weightings of the search gave the same. Some pairs among twenty are close, so labels carry identity and <code><a href="reference/highlight_scales.html">highlight_scales()</a></code> stays the tool for a figure about a few scales.</li>
 <li>No renv, no targets.</li>
 <li>No new dependency without asking Yves first.</li>
@@ -111,11 +115,19 @@
 <li>
 <code>R/plot_*.R</code>: the four figures. <code>R/plot_helpers.R</code>: palette, theme, ordering.</li>
 <li>
+<code>R/embedding_check.R</code>: <code><a href="reference/check_embedding.html">check_embedding()</a></code>, the check of the coding against the wording of the items. Plain R: it takes a matrix of embeddings.</li>
+<li>
+<code>R/embed_items.R</code>: <code><a href="reference/embed_items.html">embed_items()</a></code> and <code><a href="reference/embed_labels.html">embed_labels()</a></code>, which make the embeddings. <code>embed_text()</code> in that file is the only function that calls Python (reticulate and the Python library sentence-transformers). reticulate is in Suggests. The tests replace <code>embed_text()</code> with a made-up model; the one test with the real model runs only with <code>SCALEOVERLAP_TEST_MODEL=true</code>, so the check workflow needs no Python. Yves agreed on 2026-12-18 to reticulate (&gt;= 1.41.0) in Suggests and to <code>stats</code> back in Imports.</li>
+<li>
+<code>R/overlap_wording.R</code>, <code>R/plot_overlap_against_wording.R</code>: the Jaccard index of every pair of scales against the similarity of their wording (the table <code>scale_pairs</code> of <code><a href="reference/check_embedding.html">check_embedding()</a></code>), for banks in which all scales carry the same label. Written for a paper and kept the same as its figure (<code>paper/overlap_wording_figure.R</code> in the papers repository): a change to one is made in the other too.</li>
+<li>
+<code>R/label_content.R</code>, <code>R/plot_label_against_content.R</code>: label similarity against content similarity of every pair of scales, after Figure 4 of Wulff and Mata (2025). The figure was written for the papers and is kept the same as theirs (<code>paper/embedding_figure.R</code> in the papers repository). It follows the original and so does not look like the other figures: two axes in the middle, a list of names on each side (see Conventions for its colours).</li>
+<li>
 <code>R/app.R</code>: the Shiny app. It only calls exported functions.</li>
 <li>
 <code>inst/extdata/*.csv</code>: the example item banks, also the input format examples. Three banks: depression, depression_llm, wellbeing. The banks of the two papers in preparation (depression update, masculinity) were taken out on 2026-12-14 before the CRAN submission, because CRAN archives every version for good and their coding still changes. They live in the papers repository and come back in a later release once a paper is out.</li>
 <li>
-<code>vignettes/</code>: “Get started” (<code>scaleoverlap.Rmd</code>) and “The example item banks” (<code>example-banks.Rmd</code>, what each bank holds and how it was coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11).</li>
+<code>vignettes/</code>: “Get started” (<code>scaleoverlap.Rmd</code>), “Check the coding against the wording” (<code>embedding-check.Rmd</code>) and “The example item banks” (<code>example-banks.Rmd</code>, what each bank holds and how it was coded). knitr and rmarkdown are in Suggests (Yves agreed 2026-12-11). The embedding article runs on made-up vectors, because the example banks hold no wording and the check must build without Python; its workflow diagram is drawn with ggplot2 inside the article, so it needs no picture file.</li>
 <li>
 <code>_pkgdown.yml</code>, <code>.github/workflows/pkgdown.yaml</code>: the website, published to the branch gh-pages. GitHub Pages must be switched on (source: gh-pages) once the repo is public.</li>
 <li>

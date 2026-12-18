@@ -2,6 +2,44 @@
 
 ## scaleoverlap (development version)
 
+- New: a check of the coding against the wording of the items.
+  [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md)
+  takes an item bank and one embedding per item and tests whether items
+  coded to the same domain are closer in wording than items coded to
+  different domains (AUC, mean cosine by relation, each scale left out
+  in turn, similarity of wording against the Jaccard index for every
+  pair of scales, coherence of each domain). It is plain R and takes
+  embeddings made with any tool.
+- New:
+  [`embed_items()`](https://cyplessen.github.io/scaleoverlap/reference/embed_items.md)
+  makes the embeddings from the `item_text` of a bank with a
+  sentence-embedding model that runs on the user’s computer, and
+  [`embed_labels()`](https://cyplessen.github.io/scaleoverlap/reference/embed_labels.md)
+  does the same for the names of the constructs. Both need the package
+  reticulate, which is suggested and not imported.
+- New:
+  [`flag_coding_wording_disagreement()`](https://cyplessen.github.io/scaleoverlap/reference/flag_coding_wording_disagreement.md)
+  and
+  [`plot_overlap_against_wording()`](https://cyplessen.github.io/scaleoverlap/reference/plot_overlap_against_wording.md)
+  set the Jaccard index of every pair of scales against the similarity
+  of their wording and name the pairs on which the two disagree. They
+  read the table `scale_pairs` of
+  [`check_embedding()`](https://cyplessen.github.io/scaleoverlap/reference/check_embedding.md),
+  which gained the column `cosine_of_means`.
+  [`find_tertile_cuts()`](https://cyplessen.github.io/scaleoverlap/reference/find_tertile_cuts.md)
+  returns the cut points both kinds of flag use by default.
+- New article,
+  [`vignette("embedding-check")`](https://cyplessen.github.io/scaleoverlap/articles/embedding-check.md):
+  the workflow of the check as a diagram, worked through on the
+  depression example bank with made-up vectors.
+- New:
+  [`label_content_pairs()`](https://cyplessen.github.io/scaleoverlap/reference/label_content_pairs.md),
+  [`flag_jingle_jangle()`](https://cyplessen.github.io/scaleoverlap/reference/flag_jingle_jangle.md)
+  and
+  [`plot_label_against_content()`](https://cyplessen.github.io/scaleoverlap/reference/plot_label_against_content.md)
+  compare how similar the labels of two scales are with how similar
+  their items are, and draw the comparison after Figure 4 of Wulff and
+  Mata (2025).
 - [`plot_coverage_radial()`](https://cyplessen.github.io/scaleoverlap/reference/plot_coverage_radial.md)
   has a new argument `colour_scale_names`. With `TRUE`, the name of each
   scale is written in the colour of the points on its ring, which helps
