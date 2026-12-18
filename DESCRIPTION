@@ -1,6 +1,6 @@
 Package: scaleoverlap
 Title: Visualise and Quantify Content Overlap Between Measurement Scales
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R:
     person("Constantin Yves", "Plessen", email = "34313394+cyplessen@users.noreply.github.com",
            role = c("aut", "cre", "cph"),

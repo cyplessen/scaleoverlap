@@ -1,3 +1,21 @@
+# scaleoverlap (development version)
+
+* New article, `vignette("language-model")`: what the sentence-embedding
+  model is, how R runs it through reticulate, what the first call downloads
+  and where it is stored, how to choose a model, use a Python of one's own or
+  bring vectors made elsewhere, and what to do when it does not work.
+* `vignette("embedding-check")` has a new section on which of its two figures
+  fits which bank. `plot_label_against_content()` needs scales with different
+  labels: when all scales carry one label, every pair has a label similarity
+  of 1 and no pair can be a jingle or a jangle. `plot_overlap_against_wording()`
+  works for every bank and is the figure for a family of scales with one
+  label.
+* Website: the home page gives an overview of everything the package does,
+  with a diagram of the workflow and both figures of the embedding check. A
+  new gallery (on the website only) shows every figure drawn from the example
+  banks, the figures of the embedding check with vectors made by
+  `all-mpnet-base-v2` from the content labels of the banks.
+
 # scaleoverlap 0.2.0
 
 * New: a check of the coding against the wording of the items.
