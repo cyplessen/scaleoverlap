@@ -403,16 +403,35 @@ count_pair_lines <- function(plot, colour) {
   n_lines
 }
 
-# All text of a plot, over all layers.
-list_text_of_plot <- function(plot) {
-  text <- character(0)
+# All text of a plot, over all layers, with the place and the colour of every
+# line.
+find_text_of_plot <- function(plot) {
+  text_table <- data.frame(label = character(0), x = numeric(0), y = numeric(0), colour = character(0))
   for (layer in seq_along(plot$layers)) {
     layer_table <- ggplot2::layer_data(plot, layer)
     if ("label" %in% names(layer_table)) {
-      text <- c(text, as.character(layer_table$label))
+      text_table <- rbind(text_table, layer_table[c("label", "x", "y", "colour")])
     }
   }
-  text
+  text_table
+}
+list_text_of_plot <- function(plot) {
+  as.character(find_text_of_plot(plot)$label)
+}
+
+# The keys beside the two headings: short level lines outside the two axes,
+# where the lists stand (left of 0.36 and right of 0.64). Returns one row per
+# key with its colour and where it lies.
+find_key_lines <- function(plot) {
+  keys <- data.frame(colour = character(0), x = numeric(0), xend = numeric(0), y = numeric(0))
+  for (layer in seq_along(plot$layers)) {
+    layer_table <- ggplot2::layer_data(plot, layer)
+    if ("xend" %in% names(layer_table)) {
+      is_key <- layer_table$y == layer_table$yend & (layer_table$xend <= 0.36 | layer_table$x >= 0.64)
+      keys <- rbind(keys, layer_table[is_key, c("colour", "x", "xend", "y")])
+    }
+  }
+  keys
 }
 
 test_that("the figure draws one line per pair and colours the candidates", {
@@ -424,6 +443,34 @@ test_that("the figure draws one line per pair and colours the candidates", {
   expect_equal(count_pair_lines(plot, "#00204D"), 1)  # jingle candidate
   expect_equal(count_pair_lines(plot, "#8C7F3F"), 2)  # jangle candidates
   expect_equal(count_pair_lines(plot, "#D2D2D2"), 3)  # all other pairs
+})
+
+test_that("no text is drawn in a series colour and each heading has a key in the colour of its pairs", {
+  plot <- plot_label_against_content(
+    make_figure_pairs(), label_cuts = figure_cuts, content_cuts = figure_cuts
+  )
+  text_table <- find_text_of_plot(plot)
+  # Text is black or the quiet grey, never the colour of a kind of pair.
+  expect_setequal(unique(text_table$colour), c("black", "#5F5F5F"))
+
+  keys <- find_key_lines(plot)
+  expect_equal(nrow(keys), 2)
+  # The key of the jingle candidates lies left of the axes, the other right.
+  jingle_key <- keys[keys$colour == "#00204D", ]
+  jangle_key <- keys[keys$colour == "#8C7F3F", ]
+  expect_equal(nrow(jingle_key), 1)
+  expect_equal(nrow(jangle_key), 1)
+  expect_lt(jingle_key$xend, 0.42)
+  expect_gt(jangle_key$x, 0.58)
+  # Each key is level with its heading.
+  jingle_heading <- text_table[text_table$label == "Jingle candidates", ]
+  jangle_heading <- text_table[text_table$label == "Jangle candidates", ]
+  expect_equal(jingle_key$y, jingle_heading$y)
+  expect_equal(jangle_key$y, jangle_heading$y)
+  # The heading does not run into its key: it ends left of the left key and
+  # starts right of the right key.
+  expect_lt(jingle_heading$x, jingle_key$x)
+  expect_gt(jangle_heading$x, jangle_key$xend)
 })
 
 test_that("the figure names the candidates and nothing else, in the order of their content", {
@@ -478,6 +525,8 @@ test_that("the figure can be drawn when there is no candidate of one kind", {
 
   expect_equal(count_pair_lines(plot, "#8C7F3F"), 0)
   expect_true("0 of 6 pairs" %in% list_text_of_plot(plot))
+  # The empty list keeps its key, so that the two lists look alike.
+  expect_equal(sum(find_key_lines(plot)$colour == "#8C7F3F"), 1)
   # Building the plot is what a device does before it draws: it must not fail.
   expect_silent(ggplot2::ggplot_build(plot))
 })

@@ -2,11 +2,11 @@
 # pair of scales.
 #
 # It shares its look with plot_label_against_content() and not with the other
-# figures of the package: the same two colours (from the cividis palette),
-# lists of names beside the panel, and the header of each list in the colour
-# of its points, which stands in for a legend. The two figures answer the
-# same kind of question in the papers they were written for, so a reader of
-# both should see that they belong together.
+# figures of the package: the same two colours (from the cividis palette) and
+# lists of names beside the panel, each with a small key in front of its
+# heading in place of a legend. The two figures answer the same kind of
+# question in the papers they were written for, so a reader of both should
+# see that they belong together.
 
 #' Widen the range of some values to round numbers
 #'
@@ -33,7 +33,9 @@ round_limits_outward <- function(values, step = 0.1) {
 #' measures disagree are shaded. Their pairs are drawn in colour, and with
 #' their own shape, so that the figure also reads in grey print, and they are
 #' named in two lists beside the panel. The upper list belongs to the upper
-#' left corner, the lower list to the lower right corner.
+#' left corner, the lower list to the lower right corner. The heading of a
+#' list is black, like all text of the figure, and starts with a point of the
+#' shape and colour of its pairs, which is the key to the colours and shapes.
 #'
 #' The pairs are marked by [flag_coding_wording_disagreement()] with the cut
 #' points given here, so that the shaded corners and the colours of the
@@ -116,11 +118,18 @@ plot_overlap_against_wording <- function(pairs,
 
   # ---- colours and sizes: the same as in plot_label_against_content() ----
   # Two colours of the cividis palette, which stay apart with red-green colour
-  # blindness and in grey print. Text in the second colour is darker, because
-  # text needs a contrast of 4.5:1.
+  # blindness and in grey print.
+  # Fork: no text is drawn in either colour, because text is never drawn in a
+  # series colour in our figures. The heading of a list is black and starts
+  # with a point of the shape and colour of its pairs. The alternative is a
+  # heading in the colour of its pairs, which needs no key.
   alike_differently_colour <- "#00204D"
   apart_alike_colour <- "#8C7F3F"
-  apart_alike_text_colour <- "#6E6330"
+  # Triangles for the second kind of pair, so that the two kinds differ in
+  # shape as well. 19 is the filled circle, 17 the filled triangle.
+  alike_differently_shape <- 19
+  apart_alike_shape <- 17
+  size_of_flagged_points <- 2.2
   other_point_colour <- "#9A9A9A"
   axis_colour <- "#9A9A9A"
   quiet_text_colour <- "#5F5F5F"
@@ -165,6 +174,14 @@ plot_overlap_against_wording <- function(pairs,
   list_x <- overlap_limits[2] + 0.075 * diff(overlap_limits)
   upper_list$y <- wording_limits[2] - (upper_list$line + 0.4) * line_step
   lower_list$y <- wording_limits[1] + (max(lower_list$line) - lower_list$line + 0.4) * line_step
+  # The key of a list stands where its lines start, and the heading starts a
+  # little further right, after the key. All other lines start at `list_x`.
+  key_x <- list_x + 0.012 * diff(overlap_limits)
+  header_x <- list_x + 0.034 * diff(overlap_limits)
+  upper_list$x <- ifelse(upper_list$role == "header", header_x, list_x)
+  lower_list$x <- ifelse(lower_list$role == "header", header_x, list_x)
+  upper_header_y <- upper_list$y[upper_list$role == "header"]
+  lower_header_y <- lower_list$y[lower_list$role == "header"]
   if (max(lower_list$y) > min(upper_list$y) - line_step) {
     warning(
       "The two lists of names run into each other. ",
@@ -172,9 +189,8 @@ plot_overlap_against_wording <- function(pairs,
       call. = FALSE
     )
   }
-  colour_of_role <- function(list_of_lines, header_colour) {
+  colour_of_role <- function(list_of_lines) {
     colour <- rep("black", nrow(list_of_lines))
-    colour[list_of_lines$role == "header"] <- header_colour
     colour[list_of_lines$role == "quiet"] <- quiet_text_colour
     colour
   }
@@ -206,24 +222,34 @@ plot_overlap_against_wording <- function(pairs,
   if (any(is_alike_differently)) {
     plot <- plot + ggplot2::annotate(
       "point", x = overlap[is_alike_differently], y = wording[is_alike_differently],
-      colour = alike_differently_colour, size = 2.2
+      colour = alike_differently_colour, size = size_of_flagged_points, shape = alike_differently_shape
     )
   }
   if (any(is_apart_alike)) {
-    # Triangles, so that the two kinds of pair differ in shape as well.
     plot <- plot + ggplot2::annotate(
       "point", x = overlap[is_apart_alike], y = wording[is_apart_alike],
-      colour = apart_alike_colour, size = 2.2, shape = 17
+      colour = apart_alike_colour, size = size_of_flagged_points, shape = apart_alike_shape
     )
   }
   plot <- plot +
     ggplot2::annotate(
-      "text", x = list_x, y = upper_list$y, label = upper_list$text, hjust = 0,
-      size = size_of_role(upper_list), colour = colour_of_role(upper_list, apart_alike_text_colour)
+      "text", x = upper_list$x, y = upper_list$y, label = upper_list$text, hjust = 0,
+      size = size_of_role(upper_list), colour = colour_of_role(upper_list)
     ) +
     ggplot2::annotate(
-      "text", x = list_x, y = lower_list$y, label = lower_list$text, hjust = 0,
-      size = size_of_role(lower_list), colour = colour_of_role(lower_list, alike_differently_colour)
+      "text", x = lower_list$x, y = lower_list$y, label = lower_list$text, hjust = 0,
+      size = size_of_role(lower_list), colour = colour_of_role(lower_list)
+    ) +
+    # The two keys: a point like the points of the pairs, in front of each
+    # heading. A key is drawn also for a list without pairs, so that the two
+    # lists look alike.
+    ggplot2::annotate(
+      "point", x = key_x, y = upper_header_y,
+      colour = apart_alike_colour, size = size_of_flagged_points, shape = apart_alike_shape
+    ) +
+    ggplot2::annotate(
+      "point", x = key_x, y = lower_header_y,
+      colour = alike_differently_colour, size = size_of_flagged_points, shape = alike_differently_shape
     ) +
     ggplot2::scale_x_continuous(overlap_axis_title, breaks = find_ticks(overlap_limits)) +
     ggplot2::scale_y_continuous(wording_axis_title, breaks = find_ticks(wording_limits)) +

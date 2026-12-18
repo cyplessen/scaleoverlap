@@ -18,28 +18,45 @@ make_overlap_wording_pairs <- function() {
 toy_overlap_cuts <- c(lower = 0.2, upper = 0.5)
 toy_wording_cuts <- c(lower = 0.4, upper = 0.7)
 
-# All text a plot writes, over all layers.
-list_text_of_overlap_plot <- function(plot) {
-  text <- character(0)
+# All text a plot writes, over all layers, with the place and the colour of
+# every line.
+find_text_of_overlap_plot <- function(plot) {
+  text_table <- data.frame(label = character(0), x = numeric(0), y = numeric(0), colour = character(0))
   for (layer in seq_along(plot$layers)) {
     layer_table <- ggplot2::layer_data(plot, layer)
     if ("label" %in% names(layer_table)) {
-      text <- c(text, as.character(layer_table$label))
+      text_table <- rbind(text_table, layer_table[c("label", "x", "y", "colour")])
     }
   }
-  text
+  text_table
+}
+list_text_of_overlap_plot <- function(plot) {
+  as.character(find_text_of_overlap_plot(plot)$label)
 }
 
-# The number of points a plot draws in one colour.
-count_points <- function(plot, colour) {
-  n_points <- 0
+# All points a plot draws. The points of the pairs lie inside the panel; the
+# two keys of the lists lie to the right of it, past the end of the overlap
+# axis.
+find_points <- function(plot) {
+  point_table <- data.frame(x = numeric(0), y = numeric(0), colour = character(0), shape = numeric(0))
   for (layer in seq_along(plot$layers)) {
     if (inherits(plot$layers[[layer]]$geom, "GeomPoint")) {
       layer_table <- ggplot2::layer_data(plot, layer)
-      n_points <- n_points + sum(layer_table$colour == colour)
+      point_table <- rbind(point_table, layer_table[c("x", "y", "colour", "shape")])
     }
   }
-  n_points
+  panel_right <- plot$coordinates$limits$x[2]
+  point_table$is_key <- point_table$x > panel_right
+  point_table
+}
+# The number of pairs a plot draws in one colour.
+count_points <- function(plot, colour) {
+  point_table <- find_points(plot)
+  sum(point_table$colour == colour & !point_table$is_key)
+}
+find_key_points <- function(plot) {
+  point_table <- find_points(plot)
+  point_table[point_table$is_key, ]
 }
 
 # The two shaded corners of a plot, in the order in which they are drawn:
@@ -228,6 +245,36 @@ test_that("the figure draws every pair once and names the pairs of the two corne
   expect_lt(match("A \u2013 B", text), match("C \u2013 D", text))
 })
 
+test_that("no text is drawn in a series colour and each heading has a key like the points of its pairs", {
+  plot <- plot_overlap_against_wording(make_overlap_wording_pairs(), toy_overlap_cuts, toy_wording_cuts)
+  text_table <- find_text_of_overlap_plot(plot)
+  # Text is black or the quiet grey, never the colour of a kind of pair.
+  expect_setequal(unique(text_table$colour), c("black", "#5F5F5F"))
+
+  keys <- find_key_points(plot)
+  expect_equal(nrow(keys), 2)
+  # A triangle for the pairs coded apart and worded alike, a circle for the
+  # pairs coded alike and worded differently, as inside the panel.
+  apart_alike_key <- keys[keys$colour == "#8C7F3F", ]
+  alike_differently_key <- keys[keys$colour == "#00204D", ]
+  expect_equal(apart_alike_key$shape, 17)
+  expect_equal(alike_differently_key$shape, 19)
+  pairs_in_panel <- find_points(plot)
+  pairs_in_panel <- pairs_in_panel[!pairs_in_panel$is_key, ]
+  expect_equal(unique(pairs_in_panel$shape[pairs_in_panel$colour == "#8C7F3F"]), 17)
+  expect_equal(unique(pairs_in_panel$shape[pairs_in_panel$colour == "#00204D"]), 19)
+  # Each key is level with its heading, and the heading starts after it.
+  upper_heading <- text_table[text_table$label == "Coded apart, worded alike", ]
+  lower_heading <- text_table[text_table$label == "Coded alike, worded differently", ]
+  expect_equal(apart_alike_key$y, upper_heading$y)
+  expect_equal(alike_differently_key$y, lower_heading$y)
+  expect_gt(upper_heading$x, apart_alike_key$x)
+  expect_gt(lower_heading$x, alike_differently_key$x)
+  # The other lines of a list start further left than the heading, where the
+  # key stands.
+  expect_lt(text_table$x[text_table$label == "A \u2013 C"], apart_alike_key$x)
+})
+
 test_that("the shaded corners end at the cut points that mark the pairs", {
   plot <- plot_overlap_against_wording(make_overlap_wording_pairs(), toy_overlap_cuts, toy_wording_cuts)
   corners <- find_shaded_corners(plot)
@@ -286,6 +333,8 @@ test_that("a corner without pairs is drawn as an empty list", {
   expect_equal(sum(text == "0 of 3 pairs"), 2)
   expect_equal(count_points(plot, "#9A9A9A"), 3)
   expect_equal(count_points(plot, "#00204D"), 0)
+  # The empty lists keep their keys, so that the two lists look alike.
+  expect_equal(nrow(find_key_points(plot)), 2)
 })
 
 test_that("the figure stops or warns when it cannot be drawn well", {

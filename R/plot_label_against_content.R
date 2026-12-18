@@ -4,9 +4,10 @@
 # It does not look like the other figures of the package on purpose: it
 # follows the original, with two axes in the middle and a list of names on
 # each side, and it is the same figure as in the papers it was written for.
-# Two things differ from the rules of plot_helpers.R: the colours are the two
-# of the original (from the cividis palette), and the header of each list is
-# written in the colour of its lines, which stands in for a legend.
+# One thing differs from the rules of plot_helpers.R: the colours are the two
+# of the original (from the cividis palette). The heading of each list is
+# black and has a short line in the colour of its pairs beside it, in place
+# of a legend.
 
 #' Name every pair of scales for the lists of the figure
 #'
@@ -83,7 +84,9 @@ layout_candidate_list <- function(pair_names, n_pairs, header, subtitle, n_names
 #' labels, dissimilar content), a line that rises from low to high a jangle
 #' candidate (dissimilar labels, similar content). Both kinds are coloured
 #' and named in a list, the jingle candidates on the left and the jangle
-#' candidates on the right. All other pairs are thin grey lines.
+#' candidates on the right. All other pairs are thin grey lines. The heading
+#' of a list is black, like all text of the figure, and has a short line in
+#' the colour of its pairs beside it, which is the key to the colours.
 #'
 #' What differs from the original. Wulff and Mata have 105,111 pairs and name
 #' a selection of them; an item bank has a few dozen pairs. (1) The coloured
@@ -201,11 +204,14 @@ plot_label_against_content <- function(pairs,
   # ---- colours and sizes ----
   # The two colours come from the cividis palette, as in the original, which
   # stays readable with red-green colour blindness and in grey print. The
-  # second one is a darker step than the original's beige (see above). Text in
-  # the second colour is darker still, because text needs a contrast of 4.5:1.
+  # second one is a darker step than the original's beige (see above).
+  # Fork: no text is drawn in either colour, because text is never drawn in a
+  # series colour in our figures (it reads worse than black and ties the
+  # meaning to the colour alone). The heading of a list is black and has a
+  # short line in the colour of its pairs beside it. The alternative is a
+  # heading in the colour of its pairs, which needs no key.
   jingle_colour <- "#00204D"
   jangle_colour <- "#8C7F3F"
-  jangle_text_colour <- "#6E6330"
   other_line_colour <- "#D2D2D2"
   axis_colour <- "#9A9A9A"
   quiet_text_colour <- "#5F5F5F"
@@ -222,6 +228,10 @@ plot_label_against_content <- function(pairs,
   x_content_ticks <- x_content_axis + 0.012
   x_jingle_list <- 0.36
   x_jangle_list <- 0.64
+  # The key of a list is a short line beside its heading, on the side of the
+  # axes. The heading moves away from the axes by the key and a small gap.
+  key_length <- 0.03
+  key_gap <- 0.008
 
   # ---- the lists ----
   is_jingle <- flagged$candidate == "Jingle candidate"
@@ -246,6 +256,14 @@ plot_label_against_content <- function(pairs,
   find_height_of_lines <- function(candidate_list) list_top - (candidate_list$line + 0.5) * line_height
   jingle_list$y <- find_height_of_lines(jingle_list)
   jangle_list$y <- find_height_of_lines(jangle_list)
+  # Every line of a list ends (left list) or starts (right list) at the edge
+  # of the list, except for the heading, which leaves room for the key.
+  jingle_list$x <- x_jingle_list
+  jingle_list$x[jingle_list$role == "header"] <- x_jingle_list - key_length - key_gap
+  jangle_list$x <- x_jangle_list
+  jangle_list$x[jangle_list$role == "header"] <- x_jangle_list + key_length + key_gap
+  jingle_header_y <- jingle_list$y[jingle_list$role == "header"]
+  jangle_header_y <- jangle_list$y[jangle_list$role == "header"]
   lowest_line <- min(jingle_list$y, jangle_list$y)
   plot_bottom <- bottom - 0.7 * line_height
   if (lowest_line < plot_bottom) {
@@ -255,9 +273,8 @@ plot_label_against_content <- function(pairs,
       call. = FALSE
     )
   }
-  colour_of_role <- function(candidate_list, header_colour) {
+  colour_of_role <- function(candidate_list) {
     colour <- rep("black", nrow(candidate_list))
-    colour[candidate_list$role == "header"] <- header_colour
     colour[candidate_list$role %in% c("subtitle", "count", "more")] <- quiet_text_colour
     colour
   }
@@ -367,13 +384,30 @@ plot_label_against_content <- function(pairs,
 
   # The two lists: the jingle candidates end at the left of the axes, the
   # jangle candidates start at the right of them.
-  plot +
+  plot <- plot +
     ggplot2::annotate(
-      "text", x = x_jingle_list, y = jingle_list$y, label = jingle_list$text,
-      hjust = 1, size = size_of_role(jingle_list), colour = colour_of_role(jingle_list, jingle_colour)
+      "text", x = jingle_list$x, y = jingle_list$y, label = jingle_list$text,
+      hjust = 1, size = size_of_role(jingle_list), colour = colour_of_role(jingle_list)
     ) +
     ggplot2::annotate(
-      "text", x = x_jangle_list, y = jangle_list$y, label = jangle_list$text,
-      hjust = 0, size = size_of_role(jangle_list), colour = colour_of_role(jangle_list, jangle_text_colour)
+      "text", x = jangle_list$x, y = jangle_list$y, label = jangle_list$text,
+      hjust = 0, size = size_of_role(jangle_list), colour = colour_of_role(jangle_list)
+    )
+
+  # The two keys, beside the headings. They are as heavy as the bars on the
+  # axes, so that the colour can be told on so short a line. A key is drawn
+  # also for a list without candidates, so that the two lists look alike.
+  plot +
+    ggplot2::annotate(
+      "segment",
+      x = x_jingle_list - key_length, xend = x_jingle_list,
+      y = jingle_header_y, yend = jingle_header_y,
+      colour = jingle_colour, linewidth = 0.9, lineend = "round"
+    ) +
+    ggplot2::annotate(
+      "segment",
+      x = x_jangle_list, xend = x_jangle_list + key_length,
+      y = jangle_header_y, yend = jangle_header_y,
+      colour = jangle_colour, linewidth = 0.9, lineend = "round"
     )
 }

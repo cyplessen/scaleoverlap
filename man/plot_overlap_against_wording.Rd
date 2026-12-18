@@ -54,7 +54,9 @@ scales share; up, how similar their wording is. The two corners where the
 measures disagree are shaded. Their pairs are drawn in colour, and with
 their own shape, so that the figure also reads in grey print, and they are
 named in two lists beside the panel. The upper list belongs to the upper
-left corner, the lower list to the lower right corner.
+left corner, the lower list to the lower right corner. The heading of a
+list is black, like all text of the figure, and starts with a point of the
+shape and colour of its pairs, which is the key to the colours and shapes.
 }
 \details{
 The pairs are marked by \code{\link[=flag_coding_wording_disagreement]{flag_coding_wording_disagreement()}} with the cut

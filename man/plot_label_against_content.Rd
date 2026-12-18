@@ -64,7 +64,9 @@ scales. A line that falls from high to low is a jingle candidate (similar
 labels, dissimilar content), a line that rises from low to high a jangle
 candidate (dissimilar labels, similar content). Both kinds are coloured
 and named in a list, the jingle candidates on the left and the jangle
-candidates on the right. All other pairs are thin grey lines.
+candidates on the right. All other pairs are thin grey lines. The heading
+of a list is black, like all text of the figure, and has a short line in
+the colour of its pairs beside it, which is the key to the colours.
 }
 \details{
 What differs from the original. Wulff and Mata have 105,111 pairs and name
