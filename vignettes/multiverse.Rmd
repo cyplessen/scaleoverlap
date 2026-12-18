@@ -18,34 +18,51 @@ knitr::opts_chunk$set(
 ```
 
 A number such as "the mean overlap of these scales is 0.28" rests on
-choices that could reasonably have gone another way:
+choices that could reasonably have gone another way: how fine the coding
+is, how items that touch several domains count, which overlap metric is
+used and how the pairs are summarised. A *multiverse* computes the number
+under every combination of these choices, so that a claim such as "the
+overlap is low" can be checked against all of them, not only against the
+one the authors happened to pick.
 
-* **Granularity**: when do two items count as the same content? Strict
-  codes, symptom domains and broad themes give very different numbers.
-* **Coder**: two raters, their consensus or a language model code the
-  same items differently.
-* **Compound items**: does an item that touches several domains cover
-  each of them, or only the domains it is specifically about
-  (`direct_only`)?
-* **Metric**: the Jaccard index or one of four alternatives.
-* **Summary**: the mean over the pairs of scales or the median.
-
-Which scales are compared is not on this list. It is the question itself:
-the overlap of all scales used in a field, of the seven scales of an older
-review and of the self-report scales alone are three different quantities.
-A curve that mixed them would show the difference between three questions
-as if it were the uncertainty of one answer. So one multiverse holds one
-set of scales, and another set of scales is another multiverse (see
-[Another question, another multiverse](#another-question-another-multiverse)).
-
-This article shows how to make the choices visible: first the metric
-alone, then one choice at a time, then all choices crossed (a multiverse)
-with one number for all of it and a specification curve.
+A multiverse is only as good as the choices that go into it. This article
+first says which choices belong in it and which do not, then builds one,
+sums it up in one number per metric, draws it, and shows where the other
+choices go instead.
 
 ```{r setup}
 library(scaleoverlap)
 bank <- example_item_bank("depression")
 ```
+
+## Which choices belong in the multiverse
+
+A multiverse is informative only when its paths are *equally defensible
+answers to the same question*. Del Giudice and Gangestad (2021) sort the
+choices of an analysis into three kinds: those whose alternatives are
+equivalent, or where it is uncertain which is better (these belong in a
+multiverse); those whose alternatives estimate something else; and those
+where one alternative is better than the others. Putting the last two kinds
+into a multiverse does not show how uncertain the answer is. It mixes
+answers to other questions, or worse answers, into it, and the spread of the
+curve then says more about what was mixed in than about the question.
+
+For content overlap this gives:
+
+| Choice | Alternatives | Where it goes | Why |
+|---|---|---|---|
+| Set of scales | all scales of a field, the scales of an older review, self-report only | **a multiverse of its own** for each set | each set is a different question |
+| Coder | rater A, rater B, a language model, their consensus | **reliability check**, `compare_codings()` | the consensus of two raters is best practice; one rater alone is a less reliable version of it, not an equally good alternative |
+| Granularity | strict codes (identical content), symptom domains | **multiverse** | both are defensible definitions of "the same content" |
+| | a few broad themes | **reported apart** | asks whether two scales touch the same area; with so few codes much of the overlap is chance (the chance-corrected z shows how much) |
+| Compound items | every link, or direct links only (`direct_only`) | **multiverse** | both defensible |
+| Metric | Jaccard index, item-weighted Jaccard index, chance-corrected z | **multiverse**, one curve each | three readings of the same overlap, on different scales |
+| | overlap coefficient | **reported apart** | answers another question: is the smaller scale nested in the larger? |
+| | Dice coefficient | **not needed** | a fixed function of the Jaccard index: it adds no path of its own |
+| Summary over pairs | mean, median | **multiverse** | both defensible |
+
+The functions cannot check any of this: `multiverse_overlap()` computes the
+choices it is given. The rest of this article follows the table.
 
 ## Five overlap metrics
 
@@ -77,12 +94,17 @@ them shared, in a bank of *N* domains:
 | `weighted_jaccard` | Σ min / Σ max of the item shares per domain | as Jaccard, but a domain counts by the share of items a scale spends on it |
 | `chance_z` | (*s* − *ab*/*N*) / SD | shared domains above chance, in standard deviations |
 
-Two things to keep in mind when comparing them:
+Three things to keep in mind when comparing them:
 
 * **The Dice coefficient is a fixed function of the Jaccard index**,
   2*J* / (1 + *J*). It is always at least as large and puts the pairs in
   exactly the same order, so every result that rests on ranks is the same
-  with both. It is offered because some fields report it.
+  with both. It is offered because some fields report it, and it is left
+  out of the multiverse because it would only repeat the Jaccard index.
+* **The overlap coefficient asks another question.** It is 1 whenever the
+  smaller scale's content is all in the larger, however much more the
+  larger covers. It answers "is one scale nested in the other?", not "how
+  much do they share?", and is reported apart (see below).
 * **The metrics are on different scales.** Dice and the overlap
   coefficient are never smaller than the Jaccard index of the same pair,
   and the chance-corrected z is not bounded at all. A higher value under
@@ -95,28 +117,33 @@ pairs_dice <- overlap_pairs(bank, metric = "dice")
 cor(pairs_jaccard$jaccard, pairs_dice$dice, method = "spearman")
 ```
 
-## One choice at a time
+## The multiverse
 
-`multiverse_overlap()` takes the values of each choice, crosses them and
+`multiverse_overlap()` takes the consensus coding, one item bank per
+granularity, and the values of the other choices, crosses them and
 computes the overlap under every combination (a specification). The first
-value of every choice is the main specification. `summarise_sensitivity()`
-keeps the main specification and the specifications that change one
-choice only: the classic sensitivity analysis.
+value of every choice is the main specification.
 
-Here compound items are counted with and without their indirect domains,
-and all five metrics and both summaries are used.
+Here the second granularity merges early, middle and late insomnia into
+one domain: whether these are one symptom or three is a real coding
+question, and both answers are defensible.
 
-```{r multiverse}
+```{r codings}
+insomnia <- c("Early insomnia", "Middle insomnia", "Late insomnia")
+insomnia_merged <- bank
+insomnia_merged$domain[insomnia_merged$domain %in% insomnia] <- "Insomnia"
+# An item on two kinds of insomnia now has the same link twice.
+duplicate_link <- duplicated(insomnia_merged[, c("scale", "item_id", "domain")])
+insomnia_merged <- insomnia_merged[!duplicate_link, ]
+
+multiverse_metrics <- c("jaccard", "weighted_jaccard", "chance_z")
 multiverse <- multiverse_overlap(
-  codings = bank,
-  metrics = metrics,
+  codings = list(symptoms = bank, insomnia_merged = insomnia_merged),
+  metrics = multiverse_metrics,
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )
 nrow(multiverse$specifications)
-
-sensitivity <- summarise_sensitivity(multiverse)
-sensitivity[, c("changed", "changed_to", "overlap")]
 ```
 
 The result has two tables. `specifications` has one row per specification
@@ -124,34 +151,13 @@ with its choices and its summary; `pairs` has the value of every pair of
 scales under every specification, linked by `specification_id`, so that
 every number can be traced.
 
-## Several codings
+`summarise_sensitivity()` keeps the main specification and the
+specifications that change one choice only: the classic sensitivity
+analysis.
 
-Granularity and coder come in as banks: a list of granularity levels, each
-a list of coders, each an item bank of the same items. A coder does not
-need a bank at every level. Here a second coder is made up (all items on
-fatigue moved to energy loss), and a coarser level groups the sleep
-symptoms into one theme.
-
-```{r codings}
-second_coder <- bank
-second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
-
-theme_bank <- bank
-sleep_domains <- c("Early insomnia", "Middle insomnia", "Late insomnia", "Hypersomnia")
-theme_bank$domain[theme_bank$domain %in% sleep_domains] <- "Sleep"
-
-codings <- list(
-  domain = list(first = bank, second = second_coder),
-  theme = list(first = theme_bank)
-)
-
-multiverse <- multiverse_overlap(
-  codings = codings,
-  metrics = metrics,
-  direct_only = c(FALSE, TRUE),
-  aggregation = c("mean", "median")
-)
-nrow(multiverse$specifications)
+```{r sensitivity}
+sensitivity <- summarise_sensitivity(multiverse)
+sensitivity[, c("changed", "changed_to", "overlap")]
 ```
 
 ## One number for the whole multiverse
@@ -175,9 +181,9 @@ Why it is built this way:
   error to bound. The interval says how far the choices alone move the
   result.
 * **Every specification counts once.** The median therefore depends on how
-  many values each choice was given. Here the domain level has two coders
-  and the theme level one, so two thirds of the specifications are at the
-  domain level. `by` keeps choices apart and avoids the question:
+  many values each choice was given: a choice with three values fills more
+  specifications than a choice with two. `by` keeps the values of a choice
+  apart and avoids the question:
 
 ```{r ensemble-by}
 summarise_multiverse(multiverse, by = "granularity")
@@ -190,11 +196,11 @@ summarise_multiverse(multiverse, by = "granularity")
   which `summarise_pair_stability()` pools over all metrics (see the last
   section).
 
-`plot_multiverse_summary()` shows all five metrics side by side, one panel
-each with its own axis. It answers whether a conclusion holds under every
+`plot_multiverse_summary()` shows the metrics side by side, one panel each
+with its own axis. It answers whether a conclusion holds under every
 metric.
 
-```{r ensemble-plot, fig.height = 9}
+```{r ensemble-plot, fig.height = 7}
 plot_multiverse_summary(multiverse)
 ```
 
@@ -202,10 +208,10 @@ plot_multiverse_summary(multiverse)
 
 `plot_specification_curve()` sorts the specifications of one metric from
 the lowest to the highest overlap and shows underneath which choices made
-each of them. A choice whose squares gather at one end of the curve moves
-the result; a choice whose squares are spread along the curve does not.
-The grey band and line are the interval and median of
-`summarise_multiverse()`.
+each of them (Simonsohn, Simmons and Nelson, 2020). A choice whose squares
+gather at one end of the curve moves the result; a choice whose squares
+are spread along the curve does not. The grey band and line are the
+interval and median of `summarise_multiverse()`.
 
 ```{r curve}
 plot_specification_curve(multiverse, metric = "jaccard")
@@ -216,6 +222,63 @@ subtitle then says how many specifications lie below it. Set it before
 looking at the curve: a threshold chosen after seeing the curve is one more
 choice that could have gone another way.
 
+## Reported apart: nesting and broad themes
+
+Two numbers answer questions next to the main one and are reported on
+their own, for the main specification, not inside the multiverse.
+
+**Nesting.** The overlap coefficient says which scales are (nearly) contained
+in another:
+
+```{r nesting}
+nesting <- overlap_pairs(bank, metric = "overlap_coefficient")
+nesting <- nesting[order(-nesting$overlap_coefficient), ]
+head(nesting[, c("scale_a", "scale_b", "n_shared", "overlap_coefficient")])
+```
+
+**Broad themes.** A coding into a handful of themes is coded as its own
+item bank and summarised with `summarise_overlap()`, once with the Jaccard
+index and once with the chance-corrected z. A high Jaccard index with a z
+near 0 says that the overlap at that level is about what so few themes
+give by chance.
+
+## Coders: a reliability check
+
+Which coder is right is not a choice to vary. The consensus of two raters
+is the coding to analyse, and the codings it was made from are checked for
+how well they agree. `compare_codings()` compares codings of the same
+items. Here two raters are made up: rater A codes fatigue as energy loss,
+rater B codes middle and late insomnia as early insomnia.
+
+```{r coders}
+rater_a <- bank
+rater_a$domain[rater_a$domain == "Fatigue"] <- "Energy loss"
+rater_b <- bank
+rater_b$domain[rater_b$domain %in% c("Middle insomnia", "Late insomnia")] <- "Early insomnia"
+
+coders <- list(consensus = bank, rater_a = rater_a, rater_b = rater_b)
+compare_codings(coders)
+```
+
+Two kinds of agreement are given:
+
+* `link_kappa`: Cohen's kappa over every pair of an item and a domain, each
+  one decision (link or no link). This is the usual agreement of two raters
+  who code into one list of domains.
+* `pair_kappa`: Cohen's kappa over every pair of items: do the two items
+  share content or not? It needs no common list of domains, so it also
+  compares a language model that sorted the items blind into groups of its
+  own with the consensus. For such a coding, set `same_domains = FALSE`:
+  `link_kappa` is then `NA`, because group names that happen to match a
+  domain say nothing about agreement.
+
+How much the overlap itself moves from coder to coder is reported next to
+the agreement, as a range:
+
+```{r coders-overlap}
+vapply(coders, function(coding) summarise_overlap(coding)$mean_jaccard, numeric(1))
+```
+
 ## Another question, another multiverse
 
 To ask about another set of scales, call `multiverse_overlap()` again with
@@ -225,9 +288,9 @@ a different question and is reported next to the first, not mixed into it.
 ```{r another-question}
 self_report <- c("PHQ-9", "BDI", "CES-D", "SDS")
 multiverse_self_report <- multiverse_overlap(
-  codings = codings,
+  codings = list(symptoms = bank, insomnia_merged = insomnia_merged),
   scales = self_report,
-  metrics = metrics,
+  metrics = multiverse_metrics,
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )
@@ -264,3 +327,14 @@ stability <- summarise_pair_stability(multiverse)
 head(stability)
 tail(stability)
 ```
+
+## References
+
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's guide to the
+multiverse: Promises, pitfalls, and a framework for the evaluation of
+analytic decisions. *Advances in Methods and Practices in Psychological
+Science*, 4(1). https://doi.org/10.1177/2515245920954925
+
+Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+analysis. *Nature Human Behaviour*, 4, 1208–1214.
+https://doi.org/10.1038/s41562-020-0912-z

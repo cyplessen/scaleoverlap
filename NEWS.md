@@ -9,10 +9,12 @@
   what it gave before; `jaccard_pairs()` and `jaccard_matrix()` stay as the
   short names of the default.
 * New: a multiverse of content overlap. `multiverse_overlap()` crosses
-  coding granularity, coder, how compound items count, metric and the
-  summary over pairs for one set of scales, and returns one row per
-  specification and one per pair and specification. The set of scales is
-  the question, not a choice: another set is another call.
+  coding granularity, how compound items count, metric and the summary over
+  pairs for one set of scales in its consensus coding, and returns one row
+  per specification and one per pair and specification. Only choices whose
+  alternatives are equally defensible answers to one question belong in it
+  (Del Giudice and Gangestad, 2021): the set of scales is the question
+  (another set is another call), and coders are not a choice.
   `summarise_multiverse()` gives per metric the median over all
   specifications with the interval of the middle 90%, next to the main
   specification and where it falls among them. `summarise_sensitivity()`
@@ -22,10 +24,16 @@
   `plot_specification_curve()` draws the specification curve of one metric
   with the choices underneath, and `plot_multiverse_summary()` draws the
   curves of all metrics side by side.
-* New article, `vignette("multiverse")`: the five metrics, one choice at a
-  time, several codings, one number for the whole multiverse, the
-  specification curve, another set of scales as another question, leaving
-  out one scale at a time, and the stable pairs.
+* New: `compare_codings()`, the agreement of codings of the same items
+  (raters with each other or with the consensus, a language model with the
+  consensus): Cohen's kappa over item-domain links and over pairs of items,
+  the latter also for codings into groups of their own.
+* New article, `vignette("multiverse")`: which choices belong in a
+  multiverse and which are reported apart, the five metrics, the
+  multiverse, one number for it, the specification curve, nesting and
+  broad themes, coders as a reliability check, another set of scales as
+  another question, leaving out one scale at a time, and the stable
+  pairs.
 
 * New article, `vignette("language-model")`: what the sentence-embedding
   model is, how R runs it through reticulate, what the first call downloads
