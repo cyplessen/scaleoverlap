@@ -171,6 +171,11 @@ check$scale_pairs  # similarity of wording of every pair of scales, next to thei
 plot_overlap_against_wording(check$scale_pairs)
 ```
 
+The article [Check the coding against the
+wording](https://cyplessen.github.io/scaleoverlap/articles/embedding-check.html)
+(`vignette("embedding-check")`) shows the workflow as a diagram and works
+through every step.
+
 `embed_items()` needs the R package reticulate, which sets up Python and
 downloads the model on first use. The wording stays on your computer.
 `check_embedding()` itself is plain R and takes embeddings made with any tool:

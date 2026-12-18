@@ -55,4 +55,5 @@ articles:
   - title: Articles
     navbar: ~
     contents:
+      - embedding-check
       - example-banks

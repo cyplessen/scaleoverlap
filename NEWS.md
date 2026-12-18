@@ -17,6 +17,9 @@
   the two disagree. They read the table `scale_pairs` of `check_embedding()`,
   which gained the column `cosine_of_means`. `find_tertile_cuts()` returns
   the cut points both kinds of flag use by default.
+* New article, `vignette("embedding-check")`: the workflow of the check as a
+  diagram, worked through on the depression example bank with made-up
+  vectors.
 * New: `label_content_pairs()`, `flag_jingle_jangle()` and
   `plot_label_against_content()` compare how similar the labels of two scales
   are with how similar their items are, and draw the comparison after
