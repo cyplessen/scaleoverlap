@@ -30,6 +30,20 @@ reference:
       - plot_scale_overlap
       - highlight_scales
       - suggest_matrix_height
+  - title: Check the coding against the wording
+    desc: >
+      Compare the coding with a sentence-embedding model that reads the
+      wording of the items without knowing the coding.
+    contents:
+      - embed_items
+      - embed_labels
+      - check_embedding
+      - flag_coding_wording_disagreement
+      - plot_overlap_against_wording
+      - find_tertile_cuts
+      - label_content_pairs
+      - flag_jingle_jangle
+      - plot_label_against_content
   - title: App
     contents:
       - run_overlap_app

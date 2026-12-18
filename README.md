@@ -146,6 +146,56 @@ tapply(pairs$jaccard, pairs$same_construct, mean)
 
 ![Overlap of each wellbeing scale with the others](man/figures/wellbeing_scale_overlap.png)
 
+## Check the coding against the wording
+
+Content coding is a judgement. A sentence-embedding model reads the same items
+without knowing the coding and gives every item a vector; items with similar
+wording get similar vectors. If the coding follows what the items say, two
+items coded to the same domain should be closer in wording than two items
+coded to different domains. `check_embedding()` tests this for all pairs of
+items from different scales.
+
+```r
+# A bank whose item_text holds the wording of the items
+bank <- read_item_bank("my_items.csv")
+
+embeddings <- embed_items(bank)             # runs a language model on your computer
+check <- check_embedding(bank, embeddings)
+
+check$overview     # AUC: 0.5 means the wording says nothing about the coding, 1 is full agreement
+check$similarity   # mean similarity of pairs of items in the same and in different domains
+check$scale_pairs  # similarity of wording of every pair of scales, next to their Jaccard index
+
+# Coded overlap against wording similarity, one point per pair of scales;
+# the pairs on which the two disagree are named
+plot_overlap_against_wording(check$scale_pairs)
+```
+
+`embed_items()` needs the R package reticulate, which sets up Python and
+downloads the model on first use. The wording stays on your computer.
+`check_embedding()` itself is plain R and takes embeddings made with any tool:
+a matrix with one row per item and the item ids as row names. The example
+banks hold short content labels and not the wording of the items, so they
+show how the functions are used but are no test of their coding.
+
+The same embeddings show whether scales with similar names ask similar
+things. `label_content_pairs()` compares, for every pair of scales, how
+similar their labels are (the `construct` column) and how similar their items
+are. `plot_label_against_content()` draws both after Figure 4 of Wulff and
+Mata (2025): a pair with similar labels and dissimilar content is a candidate
+for a jingle, a pair with dissimilar labels and similar content a candidate
+for a jangle. This figure needs scales with different labels. Where all scales
+of a bank carry the same label, `plot_overlap_against_wording()` above is the
+figure to use.
+
+```r
+label_embeddings <- embed_labels(bank)
+pairs <- label_content_pairs(bank, embeddings, label_embeddings)
+
+flag_jingle_jangle(pairs)
+plot_label_against_content(pairs)
+```
+
 ## Functions
 
 | Step | Functions |
@@ -154,6 +204,7 @@ tapply(pairs$jaccard, pairs$same_construct, mean)
 | Quantify | `coverage_table()`, `coverage_matrix()`, `jaccard_pairs()`, `jaccard_matrix()` |
 | Summarise | `summarise_overlap()`, `summarise_scales()`, `summarise_domains()` |
 | Draw | `plot_coverage_radial()`, `plot_coverage_matrix()`, `plot_jaccard_heatmap()`, `plot_scale_overlap()`, `highlight_scales()` |
+| Check the coding | `embed_items()`, `embed_labels()`, `check_embedding()`, `flag_coding_wording_disagreement()`, `plot_overlap_against_wording()`, `label_content_pairs()`, `flag_jingle_jangle()`, `plot_label_against_content()`, `find_tertile_cuts()` |
 | App | `run_overlap_app()` |
 
 ## About the example data
@@ -176,8 +227,16 @@ If you use scaleoverlap, please cite it:
 the latest version; each version also has its own DOI on Zenodo
 (0.1.0: [10.5281/zenodo.25098523](https://doi.org/10.5281/zenodo.25098523)).
 
-## Reference
+## References
 
 Fried, E. I. (2017). The 52 symptoms of major depression: Lack of content
 overlap among seven common depression scales. *Journal of Affective Disorders,
 208*, 191-197.
+
+Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using
+Siamese BERT-networks. *Proceedings of EMNLP-IJCNLP 2019*, 3980-3990.
+https://doi.org/10.18653/v1/D19-1410
+
+Wulff, D. U., & Mata, R. (2025). Semantic embeddings reveal and address
+taxonomic incommensurability in psychological measurement. *Nature Human
+Behaviour, 9*(5), 944-954. https://doi.org/10.1038/s41562-024-02089-y

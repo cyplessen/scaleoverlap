@@ -88,7 +88,9 @@ devtools, usethis, rcmdcheck and pandoc are not installed on this Mac. Use
 
 What changed when the code first ran:
 
-- `stats` was dropped from Imports (never used).
+- `stats` was dropped from Imports (never used). It is back since the
+  embedding check, which uses `stats::cor()`, `stats::median()` and
+  `stats::quantile()`.
 - Radial plot: the limits follow where each label ends instead of the longest
   label on all sides, and the wedge padding went from 0.03 to 0.05.
 - `theme_overlap()` stacks two legends instead of placing them side by side
@@ -113,7 +115,14 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   series colour. One exception, off by default (Yves agreed 2026-12-15):
   `plot_coverage_radial(colour_scale_names = TRUE)` writes each scale name in
   the colour of its ring, because with many rings the names are hard to match
-  to their rings by position.
+  to their rings by position. The two figures of the embedding check
+  (`plot_label_against_content()`, `plot_overlap_against_wording()`) keep the
+  rule: the headings of their lists are black and carry a small key (a short
+  line, a point) in the colour of their pairs.
+- The two figures of the embedding check do not take their colours from the
+  palette. They use two colours of the cividis palette, as Figure 4 of Wulff
+  and Mata (2025) does, and share them so that the two figures belong
+  together.
 - The palette in `R/plot_helpers.R` has twenty colours in a fixed order and is
   never recycled; past twenty groups colour is switched off. The first eight
   are the original ones and must not change. Yves decided this on 2026-12-02
@@ -134,6 +143,26 @@ and `R CMD check` needs `LANG=en_US.UTF-8` (it fails on the locale without).
   item-domain link) and everything that reads it.
 - `R/coverage.R`, `R/jaccard.R`, `R/summaries.R`: the numbers.
 - `R/plot_*.R`: the four figures. `R/plot_helpers.R`: palette, theme, ordering.
+- `R/embedding_check.R`: `check_embedding()`, the check of the coding against
+  the wording of the items. Plain R: it takes a matrix of embeddings.
+- `R/embed_items.R`: `embed_items()` and `embed_labels()`, which make the
+  embeddings. `embed_text()` in that file is the only function that calls
+  Python (reticulate and the Python library sentence-transformers).
+  reticulate is in Suggests. The tests replace `embed_text()` with a made-up
+  model; the one test with the real model runs only with
+  `SCALEOVERLAP_TEST_MODEL=true`, so the check workflow needs no Python.
+- `R/overlap_wording.R`, `R/plot_overlap_against_wording.R`: the Jaccard
+  index of every pair of scales against the similarity of their wording (the
+  table `scale_pairs` of `check_embedding()`), for banks in which all scales
+  carry the same label. Written for a paper and kept the same as its figure
+  (`paper/overlap_wording_figure.R` in the papers repository): a change to
+  one is made in the other too.
+- `R/label_content.R`, `R/plot_label_against_content.R`: label similarity
+  against content similarity of every pair of scales, after Figure 4 of Wulff
+  and Mata (2025). The figure was written for the papers and is kept the same
+  as theirs (`paper/embedding_figure.R` in the papers repository). It follows
+  the original and so does not look like the other figures: two axes in the
+  middle, a list of names on each side (see Conventions for its colours).
 - `R/app.R`: the Shiny app. It only calls exported functions.
 - `inst/extdata/*.csv`: the example item banks, also the input format examples.
   Three banks: depression, depression_llm, wellbeing. The banks of the two

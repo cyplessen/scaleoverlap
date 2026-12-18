@@ -1,5 +1,26 @@
 # scaleoverlap (development version)
 
+* New: a check of the coding against the wording of the items.
+  `check_embedding()` takes an item bank and one embedding per item and
+  tests whether items coded to the same domain are closer in wording than
+  items coded to different domains (AUC, mean cosine by relation, each scale
+  left out in turn, similarity of wording against the Jaccard index for
+  every pair of scales, coherence of each domain). It is plain R and takes
+  embeddings made with any tool.
+* New: `embed_items()` makes the embeddings from the `item_text` of a bank
+  with a sentence-embedding model that runs on the user's computer, and
+  `embed_labels()` does the same for the names of the constructs. Both need
+  the package reticulate, which is suggested and not imported.
+* New: `flag_coding_wording_disagreement()` and
+  `plot_overlap_against_wording()` set the Jaccard index of every pair of
+  scales against the similarity of their wording and name the pairs on which
+  the two disagree. They read the table `scale_pairs` of `check_embedding()`,
+  which gained the column `cosine_of_means`. `find_tertile_cuts()` returns
+  the cut points both kinds of flag use by default.
+* New: `label_content_pairs()`, `flag_jingle_jangle()` and
+  `plot_label_against_content()` compare how similar the labels of two scales
+  are with how similar their items are, and draw the comparison after
+  Figure 4 of Wulff and Mata (2025).
 * `plot_coverage_radial()` has a new argument `colour_scale_names`. With
   `TRUE`, the name of each scale is written in the colour of the points on
   its ring, which helps to tell the rings apart in a figure with many
