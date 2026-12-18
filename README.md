@@ -31,7 +31,7 @@ example to reproduce a paper, install its tag from GitHub:
 
 ```r
 # install.packages("pak")
-pak::pak("cyplessen/scaleoverlap@v0.1.0")
+pak::pak("cyplessen/scaleoverlap@v0.2.0")
 ```
 
 ## The idea in five lines
@@ -225,7 +225,7 @@ package.
 If you use scaleoverlap, please cite it:
 
 > Plessen, C. Y. (2026). *scaleoverlap: Visualise and quantify content overlap
-> between measurement scales* (Version 0.1.0) [R package].
+> between measurement scales* (Version 0.2.0) [R package].
 > https://doi.org/10.5281/zenodo.25098522
 
 `citation("scaleoverlap")` gives the same in R. The DOI above always points to

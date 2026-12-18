@@ -1,4 +1,4 @@
-# scaleoverlap (development version)
+# scaleoverlap 0.2.0
 
 * New: a check of the coding against the wording of the items.
   `check_embedding()` takes an item bank and one embedding per item and
@@ -31,6 +31,12 @@
   not change.
 * The package has a logo: the radial coverage figure in small. It is shown in
   the README, on the website and on R-universe.
+* The example banks `depression_update` and `masculinity` were taken out,
+  because their coding still changes while the papers that use them are in
+  preparation. They come back in a later release.
+* `citation("scaleoverlap")` gives the DOI of the package on Zenodo.
+* The package is published on R-universe:
+  `install.packages("scaleoverlap", repos = c("https://cyplessen.r-universe.dev", "https://cloud.r-project.org"))`.
 
 # scaleoverlap 0.1.0
 
