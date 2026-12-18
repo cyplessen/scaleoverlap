@@ -32,6 +32,11 @@ instrument wording.
   new version DOI automatically (Zenodo webhook on the repo). Yves’s
   ORCID (0000-0002-4907-3505) is in CITATION.cff, .zenodo.json and
   DESCRIPTION.
+- v0.2.0 (the embedding check) was published on 2026-12-18 as a GitHub
+  pre-release on commit 5a2188e, version DOI 10.5281/zenodo.25384315.
+  Yves publishes releases himself: a cloud session of Claude may not
+  create a release or push a tag, so it prepares the release page with
+  tag, target and notes filled in.
 - The repo and the website (<https://cyplessen.github.io/scaleoverlap/>,
   GitHub Pages from gh-pages) are public since 2026-12-11.
 - Eiko Fried agreed by email on 2026-12-11 that the coding of
@@ -59,7 +64,10 @@ instrument wording.
   what the papers repository does.
 - Between releases main carries a development version (x.y.z.9000), so
   that an installed copy of main is not mistaken for a release. After a
-  release, set it on main with the first change that follows.
+  release, set it on main with the first change to a file that goes into
+  the built package. A change to a file in `.Rbuildignore` (this one,
+  for example) leaves the version alone, so that R-universe keeps
+  showing the release.
 - The embedding check was built on the branch `dev` and merged into main
   by fast-forward on 2026-12-18. Keep `dev` and do not rewrite its
   history: its commit 6742ba4 is installed by fixed commit elsewhere.

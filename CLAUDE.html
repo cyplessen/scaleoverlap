@@ -34,7 +34,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.png" class="logo" alt=""><h1>scaleoverlap: notes for Claude Code</h1>
-      <small class="dont-index">Source: <a href="https://github.com/cyplessen/scaleoverlap/blob/v0.2.0/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/cyplessen/scaleoverlap/blob/main/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
     </div>
 
 <div id="scaleoverlap-notes-for-claude-code" class="section level1">
@@ -52,6 +52,7 @@
 <div class="section level2">
 <h2 id="release-and-doi">Release and DOI<a class="anchor" aria-label="anchor" href="#release-and-doi"></a></h2>
 <ul><li>v0.1.0 was published on 2026-12-11 as a GitHub pre-release and archived on Zenodo: concept DOI 10.5281/zenodo.25098522 (always the latest version, used in README, CITATION.cff and inst/CITATION), version DOI 10.5281/zenodo.25098523. Every later GitHub release gets a new version DOI automatically (Zenodo webhook on the repo). Yves’s ORCID (0000-0002-4907-3505) is in CITATION.cff, .zenodo.json and DESCRIPTION.</li>
+<li>v0.2.0 (the embedding check) was published on 2026-12-18 as a GitHub pre-release on commit 5a2188e, version DOI 10.5281/zenodo.25384315. Yves publishes releases himself: a cloud session of Claude may not create a release or push a tag, so it prepares the release page with tag, target and notes filled in.</li>
 <li>The repo and the website (<a href="https://cyplessen.github.io/scaleoverlap/" class="uri">https://cyplessen.github.io/scaleoverlap/</a>, GitHub Pages from gh-pages) are public since 2026-12-11.</li>
 <li>Eiko Fried agreed by email on 2026-12-11 that the coding of Fried (2017) may be redistributed in this package. The supplement is under Elsevier’s standard licence. His corrected code is on OSF (<a href="https://osf.io/zs2cn/" class="external-link uri">https://osf.io/zs2cn/</a>); the correction changes only the averaging, and the bank reproduces the corrected matrix exactly (a test checks the mean overlap of 0.41).</li>
 <li>The only instrument wording in the repository is in labels of the TMS-28, which is CC BY 4.0. All other banks hold short content labels.</li>
@@ -61,7 +62,7 @@
 <ul><li>Yves decided on 2026-12-15 not to submit to CRAN for now, because he does not want the maintenance deadlines that come with it. The package is published on R-universe instead: <a href="https://cyplessen.r-universe.dev/scaleoverlap" class="external-link uri">https://cyplessen.r-universe.dev/scaleoverlap</a>.</li>
 <li>The registry is the repository <code>cyplessen/cyplessen.r-universe.dev</code> (<code>packages.json</code>). It lists this repository without a branch, so R-universe builds the default branch about once an hour. What is on main is what users install: keep main in a state that passes <code>R CMD check</code>.</li>
 <li>R-universe holds only the latest build. A fixed version is installed from a tag (<code>pak::pak("cyplessen/scaleoverlap@v0.1.0")</code>), which is what the papers repository does.</li>
-<li>Between releases main carries a development version (x.y.z.9000), so that an installed copy of main is not mistaken for a release. After a release, set it on main with the first change that follows.</li>
+<li>Between releases main carries a development version (x.y.z.9000), so that an installed copy of main is not mistaken for a release. After a release, set it on main with the first change to a file that goes into the built package. A change to a file in <code>.Rbuildignore</code> (this one, for example) leaves the version alone, so that R-universe keeps showing the release.</li>
 <li>The embedding check was built on the branch <code>dev</code> and merged into main by fast-forward on 2026-12-18. Keep <code>dev</code> and do not rewrite its history: its commit 6742ba4 is installed by fixed commit elsewhere.</li>
 <li>
 <code>cran-comments.md</code> and the list below stay for a later CRAN submission.</li>
