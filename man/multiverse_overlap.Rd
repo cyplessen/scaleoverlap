@@ -13,8 +13,8 @@ multiverse_overlap(
 )
 }
 \arguments{
-\item{codings}{A named list of named lists of item banks (see the section
-on codings), or one item bank.}
+\item{codings}{A named list of item banks, one per granularity (see the
+section on codings), or one item bank.}
 
 \item{scales}{The scales to compare: a character vector of at least two
 scale names, each in every bank. \code{NULL} (the default) takes the scales
@@ -35,9 +35,9 @@ number: \code{"mean"} (default), \code{"median"} or both.}
 A list with three elements:
 \itemize{
 \item \code{specifications}: a tibble with one row per specification, with
-\code{specification_id}, the five choices (\code{granularity}, \code{coder},
-\code{direct_only}, \code{metric}, \code{aggregation}; factors keep the order
-given, so the main specification's values are the first levels),
+\code{specification_id}, the four choices (\code{granularity}, \code{direct_only},
+\code{metric}, \code{aggregation}; factors keep the order given, so the main
+specification's values are the first levels),
 \code{n_scales}, \code{n_domains} (domains among the scales of the set),
 \code{n_pairs}, \code{n_pairs_missing} (pairs whose metric is \code{NA}), \code{overlap}
 (the mean or median of the metric over the pairs), \code{min_overlap} and
@@ -49,18 +49,51 @@ value of the metric for that pair).
 }
 }
 \description{
-Computes the overlap of one set of scales under every combination of the
-choices given: coding granularity, coder, how compound items count,
-overlap metric and the summary over pairs. Each combination is one
-specification. The result has one row per specification, so that a claim
-can be checked against all of them, and one row per pair of scales and
-specification, so that every number can be traced.
+Computes the overlap of one set of scales, in its consensus coding, under
+every combination of the choices given: coding granularity, how compound
+items count, overlap metric and the summary over pairs. Each combination
+is one specification. The result has one row per specification, so that
+a claim can be checked against all of them, and one row per pair of
+scales and specification, so that every number can be traced.
 }
 \details{
 The first value of every choice is the main specification: the first
-coding, the first value of \code{direct_only}, the first metric and the first
-summary. It is specification 1.
+granularity, the first value of \code{direct_only}, the first metric and the
+first summary. It is specification 1.
 }
+\section{Which choices belong in a multiverse}{
+
+A multiverse is informative only when its paths are equally defensible
+answers to one question (Del Giudice and Gangestad, 2021). A choice whose
+alternatives ask another question, or whose alternatives are worse rather
+than different, does not widen the uncertainty of the answer; it mixes
+answers to other questions, or worse answers, into it. For content
+overlap this means:
+\itemize{
+\item \strong{The set of scales is the question} (see the next section).
+\item \strong{Coders are not a choice.} The consensus of two raters is best
+practice. One rater alone, or a language model, is a less reliable
+version of it, not an equally good alternative. Pass the consensus
+coding and compare the coders in a reliability check with
+\code{\link[=compare_codings]{compare_codings()}}.
+\item \strong{Granularity: levels that each define "the same content"
+defensibly}, such as strict codes (identical content) and symptom
+domains. A level as coarse as a handful of broad themes asks whether
+two scales touch the same area, and with so few codes much of its
+overlap is what chance gives (the chance-corrected z shows how much).
+Report it apart.
+\item \strong{Metrics: the Jaccard index, the item-weighted Jaccard index and the
+chance-corrected z} read the same overlap three ways, each with its
+own curve. The overlap coefficient answers another question (is the
+smaller scale nested in the larger?), and the Dice coefficient is a
+fixed function of the Jaccard index that adds no path of its own. Both
+stay available in \code{\link[=overlap_pairs]{overlap_pairs()}}; report them apart.
+}
+
+The function cannot check any of this: it computes the choices it is
+given.
+}
+
 \section{One set of scales, one question}{
 
 The set of scales is not a choice of the multiverse. Which scales are
@@ -79,40 +112,38 @@ much the answer rests on a single scale. Do it with
 
 \section{Codings}{
 
-\code{codings} is a list of lists of item banks: the outer names are the
-granularity levels (for example \code{"strict"}, \code{"domain"}, \code{"theme"}), the
-inner names the coders (for example \code{"rater_a"}, \code{"rater_b"},
-\code{"consensus"}). Every bank holds the same items, coded at that
-granularity by that coder. A coder does not need a bank at every
-granularity; only the combinations given are computed. A single item bank
-is also accepted; its granularity and coder are then both called
-\code{"as coded"}.
+\code{codings} is a named list of item banks, one per granularity, for
+example \code{list(domain = domain_bank, strict = strict_bank)}. Every bank
+is the consensus coding of the same items at that granularity. A single
+item bank is also accepted; its granularity is then called \code{"as coded"}.
 }
 
 \section{Comparing metrics}{
 
-The metrics are on different scales: the Dice coefficient and the overlap
-coefficient are never smaller than the Jaccard index of the same pair, and
-the chance-corrected z is not bounded by 0 and 1. A difference between
+The metrics are on different scales: the item-weighted Jaccard index can
+be above or below the Jaccard index of the same pair, and the
+chance-corrected z is not bounded by 0 and 1. A difference between
 specifications that differ in their metric is therefore no sign of
 instability. Compare values within a metric (\code{\link[=summarise_multiverse]{summarise_multiverse()}},
 one specification curve per metric with \code{\link[=plot_specification_curve]{plot_specification_curve()}},
 all metrics side by side with \code{\link[=plot_multiverse_summary]{plot_multiverse_summary()}}) and use ranks
-to compare across metrics (\code{\link[=summarise_pair_stability]{summarise_pair_stability()}}). The Dice
-coefficient orders the pairs exactly as the Jaccard index does.
+to compare across metrics (\code{\link[=summarise_pair_stability]{summarise_pair_stability()}}).
 }
 
 \examples{
 bank <- example_item_bank("depression")
 
-# Two coders: here the second one is made up by moving all items on
-# "Fatigue" to "Energy loss".
-second_coder <- bank
-second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
+# A second granularity: early, middle and late insomnia as one domain.
+insomnia <- c("Early insomnia", "Middle insomnia", "Late insomnia")
+coarser <- bank
+coarser$domain[coarser$domain \%in\% insomnia] <- "Insomnia"
+# An item on two kinds of insomnia now has the same link twice.
+coarser <- coarser[!duplicated(coarser[, c("scale", "item_id", "domain")]), ]
 
+metrics <- c("jaccard", "weighted_jaccard", "chance_z")
 multiverse <- multiverse_overlap(
-  codings = list(domain = list(first = bank, second = second_coder)),
-  metrics = c("jaccard", "weighted_jaccard"),
+  codings = list(symptoms = bank, insomnia_merged = coarser),
+  metrics = metrics,
   direct_only = c(FALSE, TRUE)
 )
 multiverse$specifications
@@ -120,10 +151,16 @@ multiverse$specifications
 # Another question, so another multiverse: the self-report scales only.
 self_report <- c("PHQ-9", "BDI", "CES-D", "SDS")
 multiverse_self_report <- multiverse_overlap(
-  codings = list(domain = list(first = bank, second = second_coder)),
+  codings = list(symptoms = bank, insomnia_merged = coarser),
   scales = self_report,
-  metrics = c("jaccard", "weighted_jaccard"),
+  metrics = metrics,
   direct_only = c(FALSE, TRUE)
 )
 summarise_multiverse(multiverse_self_report)
+}
+\references{
+Del Giudice, M., & Gangestad, S. W. (2021). A traveler's
+guide to the multiverse: Promises, pitfalls, and a framework for the
+evaluation of analytic decisions. \emph{Advances in Methods and Practices in
+Psychological Science}, 4(1). \doi{10.1177/2515245920954925}
 }

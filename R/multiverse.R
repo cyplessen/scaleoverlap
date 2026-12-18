@@ -1,18 +1,25 @@
 # A multiverse of content overlap.
 #
 # How much a set of scales overlaps depends on choices that could reasonably
-# have gone another way: how fine the coding is, who coded, how compound
-# items count, which overlap metric is used and how the pairs are
-# summarised. multiverse_overlap() crosses these choices and computes the
-# overlap under every combination (a specification), so that a claim such as
-# "the overlap is low" can be checked against all of them, not only against
-# the one the authors happened to pick.
+# have gone another way: how fine the coding is, how compound items count,
+# which overlap metric is used and how the pairs are summarised.
+# multiverse_overlap() crosses these choices and computes the overlap under
+# every combination (a specification), so that a claim such as "the overlap
+# is low" can be checked against all of them, not only against the one the
+# authors happened to pick.
 #
-# The set of scales is not one of these choices. It is the question: the
-# overlap of the sixteen instruments of the trials and the overlap of the
-# seven scales of Fried (2017) are two different numbers about two different
-# things, not two answers to one question. One multiverse therefore holds one
-# set of scales; another set of scales is another call.
+# Only choices whose alternatives are equally defensible answers to the same
+# question belong in it (Del Giudice and Gangestad, 2021). Three kinds of
+# choice are therefore kept out:
+# * The set of scales is the question: another set is another multiverse.
+# * The coder: the consensus of two raters is best practice, and a single
+#   rater or a language model is a less reliable version of it, not an
+#   equally good alternative. Coders are compared in compare_codings().
+# * Choices that answer another question or add nothing: a coding as coarse
+#   as a few broad themes, the overlap coefficient (nesting) and the Dice
+#   coefficient (a fixed function of the Jaccard index). The function cannot
+#   tell these apart from the others; the documentation and the article say
+#   which to leave out and why.
 #
 # The functions in this file:
 # * multiverse_overlap(): the specifications and their overlap.
@@ -29,7 +36,6 @@
 # and of every table. The labels are used in figures.
 multiverse_dimensions <- c(
   granularity = "Granularity",
-  coder = "Coder",
   direct_only = "Coverage",
   metric = "Metric",
   aggregation = "Summary over pairs"
@@ -38,16 +44,46 @@ multiverse_dimensions <- c(
 
 #' Content overlap under many specifications (a multiverse)
 #'
-#' Computes the overlap of one set of scales under every combination of the
-#' choices given: coding granularity, coder, how compound items count,
-#' overlap metric and the summary over pairs. Each combination is one
-#' specification. The result has one row per specification, so that a claim
-#' can be checked against all of them, and one row per pair of scales and
-#' specification, so that every number can be traced.
+#' Computes the overlap of one set of scales, in its consensus coding, under
+#' every combination of the choices given: coding granularity, how compound
+#' items count, overlap metric and the summary over pairs. Each combination
+#' is one specification. The result has one row per specification, so that
+#' a claim can be checked against all of them, and one row per pair of
+#' scales and specification, so that every number can be traced.
 #'
 #' The first value of every choice is the main specification: the first
-#' coding, the first value of `direct_only`, the first metric and the first
-#' summary. It is specification 1.
+#' granularity, the first value of `direct_only`, the first metric and the
+#' first summary. It is specification 1.
+#'
+#' @section Which choices belong in a multiverse:
+#' A multiverse is informative only when its paths are equally defensible
+#' answers to one question (Del Giudice and Gangestad, 2021). A choice whose
+#' alternatives ask another question, or whose alternatives are worse rather
+#' than different, does not widen the uncertainty of the answer; it mixes
+#' answers to other questions, or worse answers, into it. For content
+#' overlap this means:
+#'
+#' * **The set of scales is the question** (see the next section).
+#' * **Coders are not a choice.** The consensus of two raters is best
+#'   practice. One rater alone, or a language model, is a less reliable
+#'   version of it, not an equally good alternative. Pass the consensus
+#'   coding and compare the coders in a reliability check with
+#'   [compare_codings()].
+#' * **Granularity: levels that each define "the same content"
+#'   defensibly**, such as strict codes (identical content) and symptom
+#'   domains. A level as coarse as a handful of broad themes asks whether
+#'   two scales touch the same area, and with so few codes much of its
+#'   overlap is what chance gives (the chance-corrected z shows how much).
+#'   Report it apart.
+#' * **Metrics: the Jaccard index, the item-weighted Jaccard index and the
+#'   chance-corrected z** read the same overlap three ways, each with its
+#'   own curve. The overlap coefficient answers another question (is the
+#'   smaller scale nested in the larger?), and the Dice coefficient is a
+#'   fixed function of the Jaccard index that adds no path of its own. Both
+#'   stay available in [overlap_pairs()]; report them apart.
+#'
+#' The function cannot check any of this: it computes the choices it is
+#' given.
 #'
 #' @section One set of scales, one question:
 #' The set of scales is not a choice of the multiverse. Which scales are
@@ -64,28 +100,28 @@ multiverse_dimensions <- c(
 #' [summarise_overlap()] in a loop, outside the multiverse.
 #'
 #' @section Codings:
-#' `codings` is a list of lists of item banks: the outer names are the
-#' granularity levels (for example `"strict"`, `"domain"`, `"theme"`), the
-#' inner names the coders (for example `"rater_a"`, `"rater_b"`,
-#' `"consensus"`). Every bank holds the same items, coded at that
-#' granularity by that coder. A coder does not need a bank at every
-#' granularity; only the combinations given are computed. A single item bank
-#' is also accepted; its granularity and coder are then both called
-#' `"as coded"`.
+#' `codings` is a named list of item banks, one per granularity, for
+#' example `list(domain = domain_bank, strict = strict_bank)`. Every bank
+#' is the consensus coding of the same items at that granularity. A single
+#' item bank is also accepted; its granularity is then called `"as coded"`.
 #'
 #' @section Comparing metrics:
-#' The metrics are on different scales: the Dice coefficient and the overlap
-#' coefficient are never smaller than the Jaccard index of the same pair, and
-#' the chance-corrected z is not bounded by 0 and 1. A difference between
+#' The metrics are on different scales: the item-weighted Jaccard index can
+#' be above or below the Jaccard index of the same pair, and the
+#' chance-corrected z is not bounded by 0 and 1. A difference between
 #' specifications that differ in their metric is therefore no sign of
 #' instability. Compare values within a metric ([summarise_multiverse()],
 #' one specification curve per metric with [plot_specification_curve()],
 #' all metrics side by side with [plot_multiverse_summary()]) and use ranks
-#' to compare across metrics ([summarise_pair_stability()]). The Dice
-#' coefficient orders the pairs exactly as the Jaccard index does.
+#' to compare across metrics ([summarise_pair_stability()]).
 #'
-#' @param codings A named list of named lists of item banks (see the section
-#'   on codings), or one item bank.
+#' @references Del Giudice, M., & Gangestad, S. W. (2021). A traveler's
+#'   guide to the multiverse: Promises, pitfalls, and a framework for the
+#'   evaluation of analytic decisions. *Advances in Methods and Practices in
+#'   Psychological Science*, 4(1). \doi{10.1177/2515245920954925}
+#'
+#' @param codings A named list of item banks, one per granularity (see the
+#'   section on codings), or one item bank.
 #' @param scales The scales to compare: a character vector of at least two
 #'   scale names, each in every bank. `NULL` (the default) takes the scales
 #'   of the first bank; every other bank must hold them too. Scales of a
@@ -101,9 +137,9 @@ multiverse_dimensions <- c(
 #' @return A list with three elements:
 #'
 #'   * `specifications`: a tibble with one row per specification, with
-#'     `specification_id`, the five choices (`granularity`, `coder`,
-#'     `direct_only`, `metric`, `aggregation`; factors keep the order
-#'     given, so the main specification's values are the first levels),
+#'     `specification_id`, the four choices (`granularity`, `direct_only`,
+#'     `metric`, `aggregation`; factors keep the order given, so the main
+#'     specification's values are the first levels),
 #'     `n_scales`, `n_domains` (domains among the scales of the set),
 #'     `n_pairs`, `n_pairs_missing` (pairs whose metric is `NA`), `overlap`
 #'     (the mean or median of the metric over the pairs), `min_overlap` and
@@ -116,14 +152,17 @@ multiverse_dimensions <- c(
 #' @examples
 #' bank <- example_item_bank("depression")
 #'
-#' # Two coders: here the second one is made up by moving all items on
-#' # "Fatigue" to "Energy loss".
-#' second_coder <- bank
-#' second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
+#' # A second granularity: early, middle and late insomnia as one domain.
+#' insomnia <- c("Early insomnia", "Middle insomnia", "Late insomnia")
+#' coarser <- bank
+#' coarser$domain[coarser$domain %in% insomnia] <- "Insomnia"
+#' # An item on two kinds of insomnia now has the same link twice.
+#' coarser <- coarser[!duplicated(coarser[, c("scale", "item_id", "domain")]), ]
 #'
+#' metrics <- c("jaccard", "weighted_jaccard", "chance_z")
 #' multiverse <- multiverse_overlap(
-#'   codings = list(domain = list(first = bank, second = second_coder)),
-#'   metrics = c("jaccard", "weighted_jaccard"),
+#'   codings = list(symptoms = bank, insomnia_merged = coarser),
+#'   metrics = metrics,
 #'   direct_only = c(FALSE, TRUE)
 #' )
 #' multiverse$specifications
@@ -131,9 +170,9 @@ multiverse_dimensions <- c(
 #' # Another question, so another multiverse: the self-report scales only.
 #' self_report <- c("PHQ-9", "BDI", "CES-D", "SDS")
 #' multiverse_self_report <- multiverse_overlap(
-#'   codings = list(domain = list(first = bank, second = second_coder)),
+#'   codings = list(symptoms = bank, insomnia_merged = coarser),
 #'   scales = self_report,
-#'   metrics = c("jaccard", "weighted_jaccard"),
+#'   metrics = metrics,
 #'   direct_only = c(FALSE, TRUE)
 #' )
 #' summarise_multiverse(multiverse_self_report)
@@ -167,11 +206,10 @@ multiverse_overlap <- function(codings,
     # The choices are factors in the grid. A factor used as a list index
     # would pick by its internal number, not by its name, hence as.character().
     granularity <- as.character(grid$granularity[specification])
-    coder <- as.character(grid$coder[specification])
     metric <- as.character(grid$metric[specification])
     aggregation_of_row <- as.character(grid$aggregation[specification])
 
-    bank <- codings[[granularity]][[coder]]
+    bank <- codings[[granularity]]
     bank <- keep_scales(bank, scales)
 
     pairs <- overlap_pairs(
@@ -227,11 +265,10 @@ multiverse_overlap <- function(codings,
 #' choices alone move the result.
 #'
 #' Fork: every specification counts once. The median therefore depends on
-#' how many values each choice was given: with three coders at the domain
-#' level and one at the theme level, the domain level makes up three
-#' quarters of the specifications. The alternative is to give every value
-#' of a choice the same weight. Use `by = "granularity"` to see the
-#' granularities apart, which avoids the question.
+#' how many values each choice was given: a choice with three values fills
+#' more specifications than a choice with two, and the median leans towards
+#' it. The alternative is to give every value of a choice the same weight. Use `by` (for example `by = "granularity"`) to
+#' see the values of a choice apart, which avoids the question.
 #'
 #' @section Across metrics:
 #' The metrics are on different scales (see [overlap_pairs()]), so their
@@ -260,8 +297,7 @@ multiverse_overlap <- function(codings,
 #' bank <- example_item_bank("depression")
 #' multiverse <- multiverse_overlap(
 #'   codings = bank,
-#'   metrics = c("jaccard", "dice", "overlap_coefficient",
-#'               "weighted_jaccard", "chance_z"),
+#'   metrics = c("jaccard", "weighted_jaccard", "chance_z"),
 #'   direct_only = c(FALSE, TRUE),
 #'   aggregation = c("mean", "median")
 #' )
@@ -331,11 +367,6 @@ summarise_multiverse <- function(multiverse, interval = 0.9, by = NULL) {
 #' they are. It is a small part of the multiverse and the part most papers
 #' report in a table.
 #'
-#' The coding counts as two choices, granularity and coder. A change of
-#' granularity keeps the coder of the main specification, and a change of
-#' coder keeps its granularity; a combination that was not given is
-#' skipped.
-#'
 #' @param multiverse The result of [multiverse_overlap()].
 #'
 #' @return The rows of `multiverse$specifications` that are the main
@@ -347,7 +378,7 @@ summarise_multiverse <- function(multiverse, interval = 0.9, by = NULL) {
 #' bank <- example_item_bank("depression")
 #' multiverse <- multiverse_overlap(
 #'   codings = bank,
-#'   metrics = c("jaccard", "dice"),
+#'   metrics = c("jaccard", "chance_z"),
 #'   direct_only = c(FALSE, TRUE),
 #'   aggregation = c("mean", "median")
 #' )
@@ -444,7 +475,7 @@ summarise_sensitivity <- function(multiverse) {
 #' bank <- example_item_bank("depression")
 #' multiverse <- multiverse_overlap(
 #'   codings = bank,
-#'   metrics = c("jaccard", "overlap_coefficient", "chance_z"),
+#'   metrics = c("jaccard", "weighted_jaccard", "chance_z"),
 #'   direct_only = c(FALSE, TRUE)
 #' )
 #' summarise_pair_stability(multiverse)
@@ -510,35 +541,30 @@ summarise_pair_stability <- function(multiverse, share = 0.1) {
 #' Build the grid of specifications
 #'
 #' One row per combination of the choices. The first value of every choice
-#' comes first, so row 1 is the main specification. The codings vary
+#' comes first, so row 1 is the main specification. The granularity varies
 #' slowest, the summary over pairs fastest.
 #'
-#' @param codings Checked codings (named list of named lists of banks).
+#' @param codings Checked codings (named list of banks).
 #' @param metrics,direct_only,aggregation Checked choices.
 #' @return A data frame with `specification_id` and one column per choice;
 #'   the choices are factors with the levels in the order given, except
 #'   `direct_only`, which is logical.
 #' @noRd
 build_specification_grid <- function(codings, metrics, direct_only, aggregation) {
-  # The codings that exist: a coder need not have a bank at every granularity.
-  coding_table <- list_codings(codings)
-
   # expand.grid() varies its first argument fastest, so the arguments are
   # given from the fastest to the slowest.
   grid <- expand.grid(
     aggregation = aggregation,
     metric = metrics,
     direct_only = direct_only,
-    coding = seq_len(nrow(coding_table)),
+    granularity = names(codings),
     KEEP.OUT.ATTRS = FALSE,
     stringsAsFactors = FALSE
   )
 
-  coders_in_order <- unique(coding_table$coder)
   data.frame(
     specification_id = seq_len(nrow(grid)),
-    granularity = factor(coding_table$granularity[grid$coding], levels = names(codings)),
-    coder = factor(coding_table$coder[grid$coding], levels = coders_in_order),
+    granularity = factor(grid$granularity, levels = names(codings)),
     direct_only = grid$direct_only,
     metric = factor(grid$metric, levels = metrics),
     aggregation = factor(grid$aggregation, levels = aggregation),
@@ -547,55 +573,43 @@ build_specification_grid <- function(codings, metrics, direct_only, aggregation)
 }
 
 
-#' List the codings as a table of granularity and coder
-#'
-#' @param codings Checked codings.
-#' @return A data frame with the character columns `granularity` and
-#'   `coder`, one row per bank, in the order given.
-#' @noRd
-list_codings <- function(codings) {
-  granularity <- character(0)
-  coder <- character(0)
-  for (granularity_level in names(codings)) {
-    coders <- names(codings[[granularity_level]])
-    granularity <- c(granularity, rep(granularity_level, length(coders)))
-    coder <- c(coder, coders)
-  }
-  data.frame(granularity = granularity, coder = coder, stringsAsFactors = FALSE)
-}
-
-
 #' Check the codings and bring them into one form
 #'
-#' @param codings A named list of named lists of item banks, or one bank.
-#' @return A named list of named lists of prepared item banks.
+#' @param codings A named list of item banks, one per granularity, or one
+#'   bank.
+#' @return A named list of prepared item banks.
 #' @noRd
 check_codings <- function(codings) {
   # One bank alone is one coding.
   if (is.data.frame(codings)) {
-    return(list(`as coded` = list(`as coded` = prepare_bank(codings, min_scales = 2))))
+    return(list(`as coded` = prepare_bank(codings, min_scales = 2)))
   }
 
   form_message <- paste0(
-    "`codings` must be one item bank or a named list of named lists of item ",
-    "banks: list(granularity = list(coder = bank)). For example ",
-    "list(domain = list(rater_a = bank_a, rater_b = bank_b))."
+    "`codings` must be one item bank or a named list of item banks, one per ",
+    "granularity: list(domain = domain_bank, strict = strict_bank)."
   )
   if (!is.list(codings) || length(codings) == 0 || !has_unique_names(codings)) {
     stop(form_message, call. = FALSE)
   }
   for (granularity in names(codings)) {
-    coders <- codings[[granularity]]
-    if (is.data.frame(coders) || !is.list(coders) || length(coders) == 0 ||
-        !has_unique_names(coders)) {
+    coding <- codings[[granularity]]
+    # A list of banks under one granularity is the form of an earlier
+    # version, with coders as a choice. Coders are not a choice of the
+    # multiverse, so this says what to do instead.
+    if (is.list(coding) && !is.data.frame(coding)) {
+      stop(
+        "`codings` takes one bank per granularity, the consensus coding. ",
+        "Coders are not a choice of the multiverse: one rater alone or a ",
+        "language model is a less reliable version of the consensus, not an ",
+        "equally good alternative. Compare coders with compare_codings().",
+        call. = FALSE
+      )
+    }
+    if (!is.data.frame(coding)) {
       stop(form_message, call. = FALSE)
     }
-    for (coder in names(coders)) {
-      if (!is.data.frame(coders[[coder]])) {
-        stop(form_message, call. = FALSE)
-      }
-      codings[[granularity]][[coder]] <- prepare_bank(coders[[coder]], min_scales = 2)
-    }
+    codings[[granularity]] <- prepare_bank(coding, min_scales = 2)
   }
   codings
 }
@@ -621,8 +635,7 @@ has_unique_names <- function(x) {
 #' @return The names of the scales, in the order of the first bank.
 #' @noRd
 check_scales <- function(scales, codings) {
-  coding_table <- list_codings(codings)
-  first_bank <- codings[[coding_table$granularity[1]]][[coding_table$coder[1]]]
+  first_bank <- codings[[1]]
   first_bank_scales <- levels(first_bank$scale)
 
   # Fork: without a set, the scales of the first bank (the main coding) are
@@ -648,15 +661,12 @@ check_scales <- function(scales, codings) {
   # A scale missing from one bank would silently shrink the set for that
   # coding only, and the codings would no longer be compared on the same
   # scales. So it stops instead.
-  for (coding in seq_len(nrow(coding_table))) {
-    granularity <- coding_table$granularity[coding]
-    coder <- coding_table$coder[coding]
-    bank_scales <- levels(codings[[granularity]][[coder]]$scale)
+  for (granularity in names(codings)) {
+    bank_scales <- levels(codings[[granularity]]$scale)
     missing_scales <- setdiff(scales, bank_scales)
     if (length(missing_scales) > 0) {
       stop(
-        "Scales missing from the bank of granularity `", granularity,
-        "`, coder `", coder, "`: ",
+        "Scales missing from the bank of granularity `", granularity, "`: ",
         paste(missing_scales, collapse = ", "), ". Every bank must hold ",
         "every scale compared.",
         call. = FALSE

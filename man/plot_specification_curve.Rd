@@ -56,19 +56,14 @@ marks their median, the numbers of \code{\link[=summarise_multiverse]{summarise_
 \examples{
 bank <- example_item_bank("depression")
 
-# A made-up second coder, who moves all items on fatigue to energy loss,
-# and a coarser level that groups the sleep symptoms into one theme.
-second_coder <- bank
-second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
-theme_bank <- bank
-sleep <- c("Early insomnia", "Middle insomnia", "Late insomnia", "Hypersomnia")
-theme_bank$domain[theme_bank$domain \%in\% sleep] <- "Sleep"
+# A second granularity: early, middle and late insomnia as one domain.
+insomnia <- c("Early insomnia", "Middle insomnia", "Late insomnia")
+coarser <- bank
+coarser$domain[coarser$domain \%in\% insomnia] <- "Insomnia"
+coarser <- coarser[!duplicated(coarser[, c("scale", "item_id", "domain")]), ]
 
 multiverse <- multiverse_overlap(
-  codings = list(
-    domain = list(first = bank, second = second_coder),
-    theme = list(first = theme_bank)
-  ),
+  codings = list(symptoms = bank, insomnia_merged = coarser),
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )

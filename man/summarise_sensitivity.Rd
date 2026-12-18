@@ -21,17 +21,11 @@ specification and change one choice at a time, keeping all others as
 they are. It is a small part of the multiverse and the part most papers
 report in a table.
 }
-\details{
-The coding counts as two choices, granularity and coder. A change of
-granularity keeps the coder of the main specification, and a change of
-coder keeps its granularity; a combination that was not given is
-skipped.
-}
 \examples{
 bank <- example_item_bank("depression")
 multiverse <- multiverse_overlap(
   codings = bank,
-  metrics = c("jaccard", "dice"),
+  metrics = c("jaccard", "chance_z"),
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )

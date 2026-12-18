@@ -47,7 +47,7 @@ make the result depend on a seed.
 bank <- example_item_bank("depression")
 multiverse <- multiverse_overlap(
   codings = bank,
-  metrics = c("jaccard", "overlap_coefficient", "chance_z"),
+  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
   direct_only = c(FALSE, TRUE)
 )
 summarise_pair_stability(multiverse)

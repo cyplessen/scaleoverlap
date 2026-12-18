@@ -43,8 +43,7 @@ For the choices behind the points of one metric, draw its curve with
 bank <- example_item_bank("depression")
 multiverse <- multiverse_overlap(
   codings = bank,
-  metrics = c("jaccard", "dice", "overlap_coefficient",
-              "weighted_jaccard", "chance_z"),
+  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )

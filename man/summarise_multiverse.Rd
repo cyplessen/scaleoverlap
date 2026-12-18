@@ -41,11 +41,10 @@ there is no sampling error to put a bound on. It says how far the
 choices alone move the result.
 
 Fork: every specification counts once. The median therefore depends on
-how many values each choice was given: with three coders at the domain
-level and one at the theme level, the domain level makes up three
-quarters of the specifications. The alternative is to give every value
-of a choice the same weight. Use \code{by = "granularity"} to see the
-granularities apart, which avoids the question.
+how many values each choice was given: a choice with three values fills
+more specifications than a choice with two, and the median leans towards
+it. The alternative is to give every value of a choice the same weight. Use \code{by} (for example \code{by = "granularity"}) to
+see the values of a choice apart, which avoids the question.
 }
 
 \section{Across metrics}{
@@ -63,8 +62,7 @@ metrics.
 bank <- example_item_bank("depression")
 multiverse <- multiverse_overlap(
   codings = bank,
-  metrics = c("jaccard", "dice", "overlap_coefficient",
-              "weighted_jaccard", "chance_z"),
+  metrics = c("jaccard", "weighted_jaccard", "chance_z"),
   direct_only = c(FALSE, TRUE),
   aggregation = c("mean", "median")
 )

@@ -2,22 +2,19 @@
 # specification can be traced to its choices, and specifications reproduce
 # values computed directly with overlap_pairs() and summarise_overlap().
 
-# Two granularities; the domain level has two coders, the theme level one.
-# The "second" coder moves all items on Fatigue to Energy loss.
+# Two granularities of one (consensus) coding: the symptoms as coded, and a
+# coarser level that merges fatigue, energy loss and two kinds of sleep
+# trouble into one domain.
 make_toy_codings <- function() {
   bank <- example_item_bank("depression")
-  second_coder <- bank
-  second_coder$domain[second_coder$domain == "Fatigue"] <- "Energy loss"
-  theme_bank <- bank
-  theme_bank$domain <- ifelse(
-    theme_bank$domain %in% c("Fatigue", "Energy loss", "Early insomnia", "Hypersomnia"),
+  coarser <- bank
+  coarser$domain <- ifelse(
+    coarser$domain %in% c("Fatigue", "Energy loss", "Early insomnia", "Hypersomnia"),
     "Body",
-    theme_bank$domain
+    coarser$domain
   )
-  list(
-    domain = list(first = bank, second = second_coder),
-    theme = list(first = theme_bank)
-  )
+  coarser <- coarser[!duplicated(coarser[, c("scale", "item_id", "domain")]), ]
+  list(domain = bank, coarser = coarser)
 }
 
 test_that("the grid has one row per combination of the choices given", {
@@ -29,20 +26,17 @@ test_that("the grid has one row per combination of the choices given", {
     aggregation = c("mean", "median")
   )
 
-  # 3 codings x 2 coverage rules x 3 metrics x 2 summaries.
-  expect_equal(nrow(multiverse$specifications), 3 * 2 * 3 * 2)
-  expect_equal(multiverse$specifications$specification_id, seq_len(36))
-  expect_equal(nrow(unique(multiverse$specifications[, names(multiverse_dimensions)])), 36)
-  # The set of scales is not a choice of the multiverse.
-  expect_false("scale_set" %in% names(multiverse$specifications))
-  # Only the codings given: no theme coding by the second coder.
-  theme_rows <- multiverse$specifications$granularity == "theme"
-  expect_true(all(multiverse$specifications$coder[theme_rows] == "first"))
+  # 2 granularities x 2 coverage rules x 3 metrics x 2 summaries.
+  expect_equal(nrow(multiverse$specifications), 2 * 2 * 3 * 2)
+  expect_equal(multiverse$specifications$specification_id, seq_len(24))
+  expect_equal(nrow(unique(multiverse$specifications[, names(multiverse_dimensions)])), 24)
+  # Neither the set of scales nor the coder is a choice of the multiverse.
+  expect_false(any(c("scale_set", "coder") %in% names(multiverse$specifications)))
   # One set of scales: 28 pairs of eight scales in every specification.
   expect_true(all(multiverse$specifications$n_scales == 8))
   expect_true(all(multiverse$specifications$n_pairs == 28))
-  expect_equal(nrow(multiverse$pairs), 36 * 28)
-  expect_equal(multiverse$scales, levels(codings$domain$first$scale))
+  expect_equal(nrow(multiverse$pairs), 24 * 28)
+  expect_equal(multiverse$scales, levels(codings$domain$scale))
 })
 
 test_that("one multiverse compares one set of scales, the same in every coding", {
@@ -59,7 +53,7 @@ test_that("one multiverse compares one set of scales, the same in every coding",
   )
   expect_true(all(vapply(pairs_of_specification, identical, logical(1), pairs_of_specification[[1]])))
   # The main specification is the overlap of these four scales alone.
-  only_self_report <- codings$domain$first[codings$domain$first$scale %in% self_report, ]
+  only_self_report <- codings$domain[codings$domain$scale %in% self_report, ]
   expect_equal(
     multiverse$specifications$overlap[1],
     summarise_overlap(only_self_report)$mean_jaccard
@@ -70,17 +64,15 @@ test_that("one multiverse compares one set of scales, the same in every coding",
 
   # Without a set: the scales of the first bank. A later bank without one of
   # them stops, because it would answer another question.
-  short_bank <- codings$domain$second
+  short_bank <- codings$coarser
   short_bank <- short_bank[short_bank$scale != "SDS", ]
   expect_error(
-    multiverse_overlap(list(domain = list(first = codings$domain$first, second = short_bank))),
-    "Scales missing from the bank of granularity `domain`, coder `second`: SDS"
+    multiverse_overlap(list(domain = codings$domain, coarser = short_bank)),
+    "Scales missing from the bank of granularity `coarser`: SDS"
   )
   # A bank with a scale more is fine: the extra scale is left out.
   expect_equal(
-    multiverse_overlap(list(domain = list(
-      first = short_bank, second = codings$domain$first
-    )))$specifications$n_scales,
+    multiverse_overlap(list(coarser = short_bank, domain = codings$domain))$specifications$n_scales,
     c(7, 7)
   )
 })
@@ -95,15 +87,14 @@ test_that("the main specification is row 1 and reproduces summarise_overlap()", 
   main <- multiverse$specifications[1, ]
 
   expect_equal(as.character(main$granularity), "domain")
-  expect_equal(as.character(main$coder), "first")
   expect_equal(as.character(main$metric), "jaccard")
   expect_false(main$direct_only)
-  expect_equal(main$overlap, summarise_overlap(codings$domain$first)$mean_jaccard)
+  expect_equal(main$overlap, summarise_overlap(codings$domain)$mean_jaccard)
 })
 
 test_that("every specification can be traced to its choices", {
   codings <- make_toy_codings()
-  without_phq9 <- setdiff(levels(codings$domain$first$scale), "PHQ-9")
+  without_phq9 <- setdiff(levels(codings$domain$scale), "PHQ-9")
   multiverse <- multiverse_overlap(
     codings = codings,
     scales = without_phq9,
@@ -116,7 +107,7 @@ test_that("every specification can be traced to its choices", {
   # Recompute every specification from its own row, with overlap_pairs().
   for (row in seq_len(nrow(specifications))) {
     choices <- specifications[row, ]
-    bank <- codings[[as.character(choices$granularity)]][[as.character(choices$coder)]]
+    bank <- codings[[as.character(choices$granularity)]]
     bank <- bank[bank$scale %in% without_phq9, ]
     metric <- as.character(choices$metric)
     values <- overlap_pairs(bank, metric = metric, direct_only = choices$direct_only)[[metric]]
@@ -142,12 +133,17 @@ test_that("one item bank is accepted as one coding", {
 test_that("wrong inputs stop with a message that says what is wrong", {
   bank <- example_item_bank("depression")
 
-  expect_error(multiverse_overlap(list(bank)), "named list of named lists")
-  expect_error(multiverse_overlap(list(domain = bank)), "named list of named lists")
+  expect_error(multiverse_overlap(list(bank)), "named list of item banks")
+  expect_error(multiverse_overlap(list(domain = "bank")), "named list of item banks")
+  # The form with coders as a choice is refused, with the reason.
+  expect_error(
+    multiverse_overlap(list(domain = list(rater_a = bank, rater_b = bank))),
+    "Coders are not a choice of the multiverse.*compare_codings"
+  )
   expect_error(multiverse_overlap(bank, scales = "PHQ-9"), "at least two scales")
   expect_error(
     multiverse_overlap(bank, scales = c("PHQ-9", "GDS")),
-    "missing from the bank of granularity `as coded`, coder `as coded`: GDS"
+    "missing from the bank of granularity `as coded`: GDS"
   )
   # Several sets in one call are refused: each set is its own question.
   expect_error(
@@ -170,23 +166,22 @@ test_that("summarise_sensitivity() keeps the main specification and one change a
   )
   sensitivity <- summarise_sensitivity(multiverse)
 
-  # Main + granularity (theme) + coder (second) + coverage + metric +
-  # summary: one change each.
-  expect_equal(nrow(sensitivity), 6)
+  # Main + granularity + coverage + metric + summary: one change each.
+  expect_equal(nrow(sensitivity), 5)
   expect_equal(sensitivity$changed[1], "Main specification")
   expect_equal(
     sensitivity$changed[-1],
-    c("Granularity", "Coder", "Coverage", "Metric", "Summary over pairs")
+    c("Granularity", "Coverage", "Metric", "Summary over pairs")
   )
   expect_equal(
     sensitivity$changed_to[-1],
-    c("theme", "second", "direct only", "Dice coefficient", "median")
+    c("coarser", "direct only", "Dice coefficient", "median")
   )
   # Each changed row differs from the main row in that choice only.
   coverage_row <- sensitivity[sensitivity$changed == "Coverage", ]
   expect_equal(
     coverage_row$overlap,
-    summarise_overlap(codings$domain$first, direct_only = TRUE)$mean_jaccard
+    summarise_overlap(codings$domain, direct_only = TRUE)$mean_jaccard
   )
 })
 
@@ -221,7 +216,7 @@ test_that("summarise_pair_stability() treats a pair the same whichever scale com
   bank <- example_item_bank("depression")
   reordered <- bank
   reordered$scale <- factor(reordered$scale, levels = rev(levels(reordered$scale)))
-  multiverse <- multiverse_overlap(list(domain = list(first = bank, reordered = reordered)))
+  multiverse <- multiverse_overlap(list(as_given = bank, reordered = reordered))
   stability <- summarise_pair_stability(multiverse)
 
   expect_equal(nrow(stability), 28)
@@ -276,8 +271,8 @@ test_that("summarise_multiverse() gives the median and interval of every metric"
   specifications <- multiverse$specifications
 
   expect_equal(as.character(ensemble$metric), metrics)
-  # 3 codings x 2 coverage rules x 2 summaries per metric.
-  expect_true(all(ensemble$n_specifications == 12))
+  # 2 granularities x 2 coverage rules x 2 summaries per metric.
+  expect_true(all(ensemble$n_specifications == 8))
   for (metric in metrics) {
     values <- specifications$overlap[specifications$metric == metric]
     row <- ensemble[ensemble$metric == metric, ]
@@ -307,7 +302,6 @@ test_that("summarise_multiverse() places the main specification among the others
     specifications = data.frame(
       specification_id = 1:5,
       granularity = factor(rep("domain", 5)),
-      coder = factor(rep("first", 5)),
       direct_only = FALSE,
       metric = factor(rep("jaccard", 5)),
       aggregation = factor(rep("mean", 5)),
@@ -335,11 +329,11 @@ test_that("summarise_multiverse() can keep choices apart", {
   by_granularity <- summarise_multiverse(multiverse, by = "granularity")
 
   expect_equal(nrow(by_granularity), 4)
-  expect_equal(as.character(by_granularity$granularity), c("domain", "theme", "domain", "theme"))
-  expect_equal(by_granularity$n_specifications, c(2, 1, 2, 1))
+  expect_equal(as.character(by_granularity$granularity), c("domain", "coarser", "domain", "coarser"))
+  expect_equal(by_granularity$n_specifications, c(1, 1, 1, 1))
   # The main specification is in the domain rows only.
   expect_false(anyNA(by_granularity$main[by_granularity$granularity == "domain"]))
-  expect_true(all(is.na(by_granularity$main[by_granularity$granularity == "theme"])))
+  expect_true(all(is.na(by_granularity$main[by_granularity$granularity == "coarser"])))
   # The metric is always kept apart, asked for or not.
   expect_equal(summarise_multiverse(multiverse, by = c("metric", "granularity")), by_granularity)
 })
